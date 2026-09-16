@@ -2,34 +2,106 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Product Details | Suman Jewellers</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
   <style>
+    @font-face {
+      font-family: 'Trajan Pro';
+      src: local('Trajan Pro Regular'), local('Trajan Pro'), local('TrajanPro-Regular');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
-      --bg-cream: #FAF7F2;
+      --bg-cream: #FAF8F5;
       --surface-cream: #FFFFFF;
-      --primary-black: #121212;
-      --maroon-accent: #6B1D2F;
-      --maroon-hover: #4E1220;
-      --maroon-light: #F4E8EB;
-      --border-maroon: rgba(107, 29, 47, 0.25);
-      --border-subtle: #E8E2D9;
-      --font-serif: 'Playfair Display', Georgia, serif;
-      --font-sans: 'Montserrat', sans-serif;
+      --border: rgba(128, 0, 32, 0.12);
+      --maroon: #800020;
+      --maroon-hover: #5a0016;
+      --gold: #D4AF37;
+      --text-black: #111111;
+      --text-muted: #555555;
+      --font-serif: 'Trajan Pro', 'Cinzel', 'Cormorant Garamond', serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (min-width: 900px) {
+      body, a, button {
+        cursor: none !important;
+      }
+    }
+
+    ::selection {
+      background-color: var(--maroon);
+      color: #FFFFFF;
     }
 
     body {
       background-color: var(--bg-cream);
       font-family: var(--font-sans);
-      color: var(--primary-black);
-      letter-spacing: 0.02em;
+      color: var(--text-black);
+      letter-spacing: 0.01em;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Custom Cursor Magic */
+    .custom-cursor {
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      transition: transform 0.15s ease-out, width 0.2s, height 0.2s, background-color 0.2s;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+    }
+
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--maroon);
+    }
+
+    .cursor-ring {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(128, 0, 32, 0.4);
+      background-color: rgba(212, 175, 55, 0.05);
+    }
+
+    body.hovering .cursor-ring {
+      width: 56px;
+      height: 56px;
+      background-color: rgba(128, 0, 32, 0.08);
+      border-color: var(--gold);
+    }
+
+    /* Scroll Magic Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     h1, h2, h3, h4, h5, .brand-font {
@@ -41,219 +113,441 @@
       width: 100%;
       height: 540px;
       object-fit: cover;
-      background: #F0EDE8;
-      border: 1px solid var(--border-subtle);
+      background: #EDE7DE;
+      border: 1px solid var(--border);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.06);
     }
 
     .detail-card {
       background: var(--surface-cream);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       padding: 36px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.04);
     }
 
     .btn-karat {
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       background: var(--surface-cream);
-      color: #666;
+      color: var(--text-muted);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.06em;
       padding: 8px 16px;
       transition: all 0.2s ease;
+      font-family: var(--font-serif);
+      border-radius: 0;
     }
     .btn-check:checked + .btn-karat {
-      border-color: var(--maroon-accent);
-      background: var(--maroon-accent);
+      border-color: var(--maroon);
+      background: var(--maroon);
       color: #FFF;
     }
 
     .breakdown-box {
       background: #FAF8F5;
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       padding: 24px;
     }
 
     .btn-order-wa {
-      background: var(--maroon-accent);
+      background: var(--maroon);
       color: #FFF;
       font-size: 13px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 700;
       padding: 16px;
       border-radius: 0;
       border: none;
-      transition: background 0.3s ease;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 20px rgba(128,0,32,0.2);
     }
     .btn-order-wa:hover {
-      background: var(--maroon-hover);
+      background: #000000;
       color: #FFF;
+      transform: translateY(-2px);
+    }
+
+    /* Enhanced Footer Styles */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 3.5rem;
+      padding-bottom: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      background: var(--surface-cream);
+      margin-top: 5rem;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2.5rem;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      width: 100%;
+    }
+
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-black);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .footer-links a {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease, transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .footer-links a:hover {
+      color: var(--maroon);
+      transform: translateX(4px);
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .social-icons a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--maroon);
+      border-radius: 50%;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
+    }
+
+    .social-icons a svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .social-icons a:hover {
+      background: var(--maroon);
+      color: #FFFFFF;
+      border-color: var(--maroon);
+      transform: translateY(-4px) rotate(8deg);
+      box-shadow: 0 8px 20px rgba(128,0,32,0.3);
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-left: 1rem;
+      padding-right: 1rem;
+      width: 100%;
+    }
+
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--text-black);
+      font-weight: 700;
+      letter-spacing: 0.12em;
     }
   </style>
 </head>
 <body class="py-5">
 
-<div class="container" style="max-width: 1120px;" id="mainStage">
-  <div class="text-center py-5 text-muted">
-    <div class="spinner-border spinner-border-sm mb-2" role="status"></div>
-    <div class="small text-uppercase">Retrieving Masterpiece Data...</div>
+  <!-- Custom Magic Cursors -->
+  <div class="custom-cursor cursor-dot" id="cursorDot"></div>
+  <div class="custom-cursor cursor-ring" id="cursorRing"></div>
+
+  <div class="container" style="max-width: 1120px;" id="mainStage">
+    <div class="text-center py-5 text-muted">
+      <div class="spinner-border spinner-border-sm mb-2" role="status"></div>
+      <div class="small text-uppercase">Retrieving Masterpiece Data...</div>
+    </div>
   </div>
-</div>
 
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script>
-  AOS.init({ duration: 800, once: true });
-
-  const API_URL = "https://script.google.com/macros/s/AKfycbz5uc_CI0_NhdStVcFhtvDJ7PORoGu7qzlx_JL44S1G4tQmvxpo9tPRicv9a_rNrqT5/exec";
-  const WHATSAPP_PHONE = "919876543210";
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const PRODUCT_ID = urlParams.get('id');
-
-  let STORE_DATA = null;
-  let ITEM = null;
-
-  async function loadProduct() {
-    try {
-      const res = await fetch(API_URL);
-      STORE_DATA = await res.json();
-      
-      ITEM = PRODUCT_ID ? STORE_DATA.products.find(p => p.id === PRODUCT_ID) : STORE_DATA.products[0];
-      
-      if (!ITEM) {
-        document.getElementById('mainStage').innerHTML = `
-          <div class="text-center py-5">
-            <h4 class="brand-font">Designation Not Found</h4>
-            <a href="index.html" class="btn btn-outline-dark mt-3 rounded-0 text-uppercase small">Return to Vault</a>
-          </div>
-        `;
-        return;
-      }
-      renderProductStage(ITEM.karat);
-    } catch(err) {
-      document.getElementById('mainStage').innerHTML = `<div class="text-center text-muted py-5">Error connecting with vault.</div>`;
-    }
-  }
-
-  function calculatePrice(selectedKarat) {
-    let metalCost = 0;
-    const isSilver = ITEM.mainCategory.includes('Silver');
-    
-    if (isSilver) {
-      const factor = (selectedKarat === '925') ? 0.9250 : 1.0000;
-      // Derived silver rate per gram from 10g rate
-      const silverPerGram = (STORE_DATA.rates.silverPer10g / 10);
-      metalCost = ITEM.netMetalWt * (silverPerGram * factor);
-    } else {
-      const ratioFrom22k = {
-        "24K": 24 / 22,
-        "22K": 1.0000,
-        "18K": 18 / 22,
-        "14K": 14 / 22,
-        "9K":  9 / 22
-      };
-      const factor = ratioFrom22k[selectedKarat] || 1.0;
-      // Derived 22K rate per gram from 10g rate
-      const gold22kPerGram = (STORE_DATA.rates.gold22kPer10g / 10);
-      metalCost = ITEM.netMetalWt * (gold22kPerGram * factor);
-    }
-
-    const subtotal = metalCost + ITEM.makingCharges + ITEM.stoneCost;
-    const gst = subtotal * (STORE_DATA.rates.gst / 100);
-    return {
-      metalCost: Math.round(metalCost),
-      makingCharges: ITEM.makingCharges,
-      stoneCost: ITEM.stoneCost,
-      subtotal: Math.round(subtotal),
-      gst: Math.round(gst),
-      finalPrice: Math.round(subtotal + gst)
-    };
-  }
-
-  function renderProductStage(selectedKarat) {
-    const calc = calculatePrice(selectedKarat);
-    const isSilver = ITEM.mainCategory.includes('Silver');
-    const waMsg = encodeURIComponent(`Inquiry for bespoke piece: "${ITEM.title}" (${selectedKarat} Purity) at dynamic benchmark valuation of ₹${calc.finalPrice.toLocaleString('en-IN')}.`);
-    const waLink = `https://wa.me/${WHATSAPP_PHONE}?text=${waMsg}`;
-
-    let stoneRows = '';
-    if (ITEM.stones && ITEM.stones.length > 0) {
-      stoneRows = ITEM.stones.map(s => `
-        <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
-          <span class="text-muted small">${s.type} (${s.carat ? s.carat + ' ct' : s.qty + ' pcs'})</span>
-          <strong class="small">₹${Number(s.price).toLocaleString('en-IN')}</strong>
-        </li>
-      `).join('');
-    }
-
-    const karatOptions = isSilver ? ['925', '999'] : ['9K', '14K', '18K', '22K', '24K'];
-
-    document.getElementById('mainStage').innerHTML = `
-      <div class="mb-4" data-aos="fade-down">
-        <a href="index.html" class="text-muted text-decoration-none small text-uppercase" style="letter-spacing: 0.1em;">
-          ← Return to Vault
-        </a>
+  <!-- Enhanced Footer -->
+  <footer class="reveal">
+    <div class="footer-top">
+      <!-- Col 1: Brand Info -->
+      <div class="footer-col">
+        <span class="footer-brand">SUMAN JEWELLERS</span>
+        <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">Exquisite hallmarked gold, certified diamonds, and fine silver artistry since 1996.</p>
+        <div class="social-icons">
+          <a href="https://www.instagram.com/sumanjewellers1996/" target="_blank" title="Instagram">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="https://facebook.com" target="_blank" title="Facebook">
+            <svg viewBox="0 0 24 24"><path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.378 14.5 5 15.5 5H18V0h-3.808C10.59 0 9 1.581 9 4.615V8z"/></svg>
+          </a>
+          <a href="https://youtube.com" target="_blank" title="YouTube">
+            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <a href="https://wa.me/917840000934?text=Hello%20Suman%20Jewellers" target="_blank" title="WhatsApp">
+            <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+          </a>
+        </div>
       </div>
 
-      <div class="row g-5">
-        <div class="col-lg-6" data-aos="fade-right">
-          <img src="${ITEM.image}" class="product-img-stage" alt="${ITEM.title}" onerror="this.src='https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600'">
+      <!-- Col 2: Quick Links -->
+      <div class="footer-col">
+        <span class="footer-col-title">Quick Links</span>
+        <div class="footer-links">
+          <a href="https://www.sumanjewellers.co.in/collection" target="_blank">Collection</a>
+          <a href="https://maps.app.goo.gl/iAv32xCsxuh1K7pa8" target="_blank">Visit Store</a>
+          <a href="https://www.sumanjewellers.co.in/about/blogs" target="_blank">Blogs</a>
+          <a href="https://www.sumanjewellers.co.in/about/contact-us" target="_blank">Contact Us</a>
         </div>
+      </div>
+
+      <!-- Col 3: Kitty & Savings -->
+      <div class="footer-col">
+        <span class="footer-col-title">Schemes & Kitty</span>
+        <div class="footer-links">
+          <a href="https://www.sumanjewellers.co.in/about/golden-rose-assured" target="_blank">Monthly Kitty (12+1)</a>
+          <a href="https://www.sumanjewellers.co.in/about/golden-rose-magic-scheme" target="_blank">Lucky Draw / Magic Scheme</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span class="footer-brand">SUMAN JEWELLERS</span>
+      <span>&copy; 2026 Suman Jewellers. All Rights Reserved.</span>
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbz5uc_CI0_NhdStVcFhtvDJ7PORoGu7qzlx_JL44S1G4tQmvxpo9tPRicv9a_rNrqT5/exec";
+    const WHATSAPP_PHONE = "917840000934";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const PRODUCT_ID = urlParams.get('id');
+
+    let STORE_DATA = null;
+    let ITEM = null;
+
+    async function loadProduct() {
+      try {
+        const res = await fetch(API_URL);
+        STORE_DATA = await res.json();
         
-        <div class="col-lg-6" data-aos="fade-left">
-          <div class="detail-card">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <span class="text-uppercase small fw-bold" style="color: var(--maroon-accent); letter-spacing: 0.1em;">${ITEM.certificate}</span>
-              <span class="text-muted small">${ITEM.mainCategory}</span>
+        ITEM = PRODUCT_ID ? STORE_DATA.products.find(p => p.id === PRODUCT_ID) : STORE_DATA.products[0];
+        
+        if (!ITEM) {
+          document.getElementById('mainStage').innerHTML = `
+            <div class="text-center py-5">
+              <h4 class="brand-font">Designation Not Found</h4>
+              <a href="index.html" class="btn btn-outline-dark mt-3 rounded-0 text-uppercase small">Return to Vault</a>
             </div>
-            
-            <h2 class="brand-font mb-3">${ITEM.title}</h2>
-            <p class="text-muted small mb-4" style="line-height: 1.7;">${ITEM.description || 'Mastercrafted precious piece finished with authentic purity hallmarks.'}</p>
+          `;
+          return;
+        }
+        renderProductStage(ITEM.karat);
+      } catch(err) {
+        document.getElementById('mainStage').innerHTML = `<div class="text-center text-muted py-5">Error connecting with vault.</div>`;
+      }
+    }
 
-            <label class="form-label small text-muted text-uppercase fw-bold mb-2" style="letter-spacing: 0.1em;">Select Purity Grade</label>
-            <div class="d-flex gap-2 mb-4 flex-wrap">
-              ${karatOptions.map(k => `
-                <div>
-                  <input type="radio" class="btn-check" name="kOptions" id="k_${k}" ${k === selectedKarat ? 'checked' : ''} onchange="renderProductStage('${k}')">
-                  <label class="btn btn-karat" for="k_${k}">${k}</label>
-                </div>
-              `).join('')}
+    function calculatePrice(selectedKarat) {
+      let metalCost = 0;
+      const isSilver = ITEM.mainCategory.includes('Silver');
+      
+      if (isSilver) {
+        const factor = (selectedKarat === '925') ? 0.9250 : 1.0000;
+        const silver10g = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920);
+        const silverPerGram = silver10g > 1000 ? (silver10g / 10) : silver10g;
+        metalCost = ITEM.netMetalWt * (silverPerGram * factor);
+      } else {
+        const ratioFrom22k = {
+          "24K": 24 / 22,
+          "22K": 1.0000,
+          "18K": 18 / 22,
+          "14K": 14 / 22,
+          "9K":  9 / 22
+        };
+        const factor = ratioFrom22k[selectedKarat] || 1.0;
+        const gold22k10g = Number(STORE_DATA.rates.gold22kPer10g || STORE_DATA.rates.gold22k || 68000);
+        const gold22kPerGram = gold22k10g > 10000 ? (gold22k10g / 10) : gold22k10g;
+        metalCost = ITEM.netMetalWt * (gold22kPerGram * factor);
+      }
+
+      const subtotal = metalCost + Number(ITEM.makingCharges || 0) + Number(ITEM.stoneCost || 0);
+      const gstRate = Number(STORE_DATA.rates.gst || 3);
+      const gst = subtotal * (gstRate / 100);
+      return {
+        metalCost: Math.round(metalCost),
+        makingCharges: Number(ITEM.makingCharges || 0),
+        stoneCost: Number(ITEM.stoneCost || 0),
+        subtotal: Math.round(subtotal),
+        gst: Math.round(gst),
+        finalPrice: Math.round(subtotal + gst)
+      };
+    }
+
+    function renderProductStage(selectedKarat) {
+      const calc = calculatePrice(selectedKarat);
+      const isSilver = ITEM.mainCategory.includes('Silver');
+      const waMsg = encodeURIComponent(`Inquiry for bespoke piece: "${ITEM.title}" (${selectedKarat} Purity) at dynamic benchmark valuation of ₹${calc.finalPrice.toLocaleString('en-IN')}.`);
+      const waLink = `https://wa.me/${WHATSAPP_PHONE}?text=${waMsg}`;
+
+      let stoneRows = '';
+      if (ITEM.stones && ITEM.stones.length > 0) {
+        stoneRows = ITEM.stones.map(s => `
+          <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
+            <span class="text-muted small">${s.type} (${s.carat ? s.carat + ' ct' : s.qty + ' pcs'})</span>
+            <strong class="small">₹${Number(s.price).toLocaleString('en-IN')}</strong>
+          </li>
+        `).join('');
+      }
+
+      const karatOptions = isSilver ? ['925', '999'] : ['9K', '14K', '18K', '22K', '24K'];
+
+      document.getElementById('mainStage').innerHTML = `
+        <div class="mb-4 reveal">
+          <a href="index.html" class="text-muted text-decoration-none small text-uppercase" style="letter-spacing: 0.1em;">
+            ← Return to Vault
+          </a>
+        </div>
+
+        <div class="row g-5">
+          <div class="col-lg-6 reveal">
+            <img src="${ITEM.image}" class="product-img-stage" alt="${ITEM.title}" onerror="this.src='https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600'" loading="lazy">
+          </div>
+          
+          <div class="col-lg-6 reveal">
+            <div class="detail-card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-uppercase small fw-bold" style="color: var(--maroon); letter-spacing: 0.1em;">${ITEM.certificate || 'BIS Hallmarked'}</span>
+                <span class="text-muted small">${ITEM.mainCategory}</span>
+              </div>
+              
+              <h2 class="brand-font mb-3">${ITEM.title}</h2>
+              <p class="text-muted small mb-4" style="line-height: 1.7;">${ITEM.description || 'Mastercrafted precious piece finished with authentic purity hallmarks.'}</p>
+
+              <label class="form-label small text-muted text-uppercase fw-bold mb-2" style="letter-spacing: 0.1em;">Select Purity Grade</label>
+              <div class="d-flex gap-2 mb-4 flex-wrap">
+                ${karatOptions.map(k => `
+                  <div>
+                    <input type="radio" class="btn-check" name="kOptions" id="k_${k}" ${k === selectedKarat ? 'checked' : ''} onchange="renderProductStage('${k}')">
+                    <label class="btn btn-karat" for="k_${k}">${k}</label>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Price Breakdown -->
+              <div class="breakdown-box mb-4">
+                <h6 class="brand-font mb-3" style="color: var(--maroon);">Valuation Transparency Breakdown</h6>
+                <ul class="list-group list-group-flush bg-transparent">
+                  <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
+                    <span class="text-muted small">${isSilver ? 'Silver' : 'Gold'} Metal (${ITEM.netMetalWt}g @ ${selectedKarat})</span>
+                    <strong class="small">₹${calc.metalCost.toLocaleString('en-IN')}</strong>
+                  </li>
+                  ${stoneRows}
+                  <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
+                    <span class="text-muted small">Crafting & Wastage</span>
+                    <strong class="small">₹${calc.makingCharges.toLocaleString('en-IN')}</strong>
+                  </li>
+                  <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
+                    <span class="text-muted small">Statutory GST (${STORE_DATA.rates.gst || 3}%)</span>
+                    <strong class="small">₹${calc.gst.toLocaleString('en-IN')}</strong>
+                  </li>
+                  <li class="list-group-item bg-transparent d-flex justify-content-between px-0 pt-3 mt-2 border-top">
+                    <span class="brand-font fs-6">Net Calculated Price</span>
+                    <span class="brand-font fs-4" style="color: var(--maroon);">₹${calc.finalPrice.toLocaleString('en-IN')}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <a href="${waLink}" target="_blank" class="btn btn-order-wa w-100 d-block text-center text-decoration-none">
+                Inquire via WhatsApp Concierge
+              </a>
             </div>
-
-            <!-- Price Breakdown -->
-            <div class="breakdown-box mb-4">
-              <h6 class="brand-font mb-3" style="color: var(--maroon-accent);">Valuation Transparency Breakdown</h6>
-              <ul class="list-group list-group-flush bg-transparent">
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
-                  <span class="text-muted small">${isSilver ? 'Silver' : 'Gold'} Metal (${ITEM.netMetalWt}g @ ${selectedKarat})</span>
-                  <strong class="small">₹${calc.metalCost.toLocaleString('en-IN')}</strong>
-                </li>
-                ${stoneRows}
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
-                  <span class="text-muted small">Crafting & Wastage</span>
-                  <strong class="small">₹${calc.makingCharges.toLocaleString('en-IN')}</strong>
-                </li>
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
-                  <span class="text-muted small">Statutory GST (${STORE_DATA.rates.gst}%)</span>
-                  <strong class="small">₹${calc.gst.toLocaleString('en-IN')}</strong>
-                </li>
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0 pt-3 mt-2 border-top">
-                  <span class="brand-font fs-6">Net Calculated Price</span>
-                  <span class="brand-font fs-4" style="color: var(--maroon-accent);">₹${calc.finalPrice.toLocaleString('en-IN')}</span>
-                </li>
-              </ul>
-            </div>
-
-            <a href="${waLink}" target="_blank" class="btn btn-order-wa w-100 d-block text-center text-decoration-none">
-              Inquire via WhatsApp Concierge
-            </a>
           </div>
         </div>
-      </div>
-    `;
-  }
+      `;
 
-  window.onload = loadProduct;
-</script>
+      observeReveals();
+    }
+
+    function observeReveals() {
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      reveals.forEach(r => observer.observe(r));
+    }
+
+    window.onload = () => {
+      loadProduct();
+
+      // Custom Cursor Magic
+      const dot = document.getElementById('cursorDot');
+      const ring = document.getElementById('cursorRing');
+      
+      let mouseX = 0, mouseY = 0;
+      let ringX = 0, ringY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        dot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`;
+      });
+
+      function renderCursor() {
+        ringX += (mouseX - ringX) * 0.2;
+        ringY += (mouseY - ringY) * 0.2;
+        ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+        requestAnimationFrame(renderCursor);
+      }
+      requestAnimationFrame(renderCursor);
+
+      document.addEventListener('mouseover', (e) => {
+        if (e.target.closest('a, button, input, select, .detail-card')) {
+          document.body.classList.add('hovering');
+        }
+      });
+      document.addEventListener('mouseout', (e) => {
+        if (e.target.closest('a, button, input, select, .detail-card')) {
+          document.body.classList.remove('hovering');
+        }
+      });
+    };
+  </script>
 </body>
 </html>
