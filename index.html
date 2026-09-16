@@ -2,63 +2,133 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>All Jewellery | Suman Jewellers</title>
 
   <!-- Google Fonts & Bootstrap -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
   <style>
+    @font-face {
+      font-family: 'Trajan Pro';
+      src: local('Trajan Pro Regular'), local('Trajan Pro'), local('TrajanPro-Regular');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
-      --bg-cream: #FAF7F2;
+      --bg-cream: #FAF8F5;
       --surface-cream: #FFFFFF;
-      --primary-black: #121212;
-      --text-muted: #666666;
-      --maroon-accent: #6B1D2F;
-      --maroon-hover: #4E1220;
-      --maroon-light: #F4E8EB;
-      --border-maroon: rgba(107, 29, 47, 0.25);
-      --border-subtle: #E8E2D9;
-      --font-serif: 'Playfair Display', Georgia, serif;
-      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --border: rgba(128, 0, 32, 0.12);
+      --maroon: #800020;
+      --maroon-hover: #5a0016;
+      --gold: #D4AF37;
+      --text-black: #111111;
+      --text-muted: #555555;
+      --font-serif: 'Trajan Pro', 'Cinzel', 'Cormorant Garamond', serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (min-width: 900px) {
+      body, a, button {
+        cursor: none !important;
+      }
+    }
+
+    ::selection {
+      background-color: var(--maroon);
+      color: #FFFFFF;
     }
 
     body {
       background-color: var(--bg-cream);
       font-family: var(--font-sans);
-      color: var(--primary-black);
+      color: var(--text-black);
       letter-spacing: 0.01em;
       overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Custom Cursor Magic */
+    .custom-cursor {
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      transition: transform 0.15s ease-out, width 0.2s, height 0.2s, background-color 0.2s;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+    }
+
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--maroon);
+    }
+
+    .cursor-ring {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(128, 0, 32, 0.4);
+      background-color: rgba(212, 175, 55, 0.05);
+    }
+
+    body.hovering .cursor-ring {
+      width: 56px;
+      height: 56px;
+      background-color: rgba(128, 0, 32, 0.08);
+      border-color: var(--gold);
+    }
+
+    /* Scroll Magic Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Luxury Header */
     .header-luxury {
       background: var(--surface-cream);
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border);
     }
     .header-title {
       font-family: var(--font-serif);
       letter-spacing: 0.04em;
     }
     .rate-pill {
-      border: 1px solid var(--border-maroon);
+      border: 1px solid rgba(128, 0, 32, 0.2);
       background: var(--surface-cream);
       padding: 6px 16px;
       font-size: 11px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       font-weight: 600;
-      color: var(--maroon-accent);
+      color: var(--maroon);
       font-family: var(--font-sans);
     }
 
     /* Category Navigation */
     .nav-luxury-container {
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border);
       background: var(--surface-cream);
     }
     .nav-luxury .nav-link {
@@ -76,34 +146,35 @@
       font-family: var(--font-sans);
     }
     .nav-luxury .nav-link:hover {
-      color: var(--maroon-accent);
+      color: var(--maroon);
     }
     .nav-luxury .nav-link.active {
-      color: var(--maroon-accent);
-      border-bottom: 2px solid var(--maroon-accent);
+      color: var(--maroon);
+      border-bottom: 2px solid var(--maroon);
       font-weight: 700;
     }
 
     /* Multi-Filter Suite */
     .filter-panel {
       background: var(--surface-cream);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       padding: 20px 24px;
       margin-bottom: 36px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
     }
     .filter-label {
+      font-family: var(--font-serif);
       font-size: 11px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #7A7267;
-      font-weight: 600;
+      color: var(--maroon);
+      font-weight: 700;
       margin-bottom: 6px;
       display: block;
-      font-family: var(--font-sans);
     }
     .select-luxury, .search-luxury {
       background: var(--bg-cream);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       border-radius: 0;
       padding: 9px 12px;
       font-size: 13px;
@@ -112,14 +183,14 @@
       font-family: var(--font-sans);
     }
     .select-luxury:focus, .search-luxury:focus {
-      border-color: var(--maroon-accent);
+      border-color: var(--maroon);
       box-shadow: none;
       background: #FFF;
     }
     .btn-reset {
       background: transparent;
-      border: 1px solid var(--border-maroon);
-      color: var(--maroon-accent);
+      border: 1px solid rgba(128, 0, 32, 0.3);
+      color: var(--maroon);
       font-size: 11px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -131,31 +202,32 @@
       font-family: var(--font-sans);
     }
     .btn-reset:hover {
-      background: var(--maroon-accent);
+      background: var(--maroon);
       color: #FFF;
     }
 
     /* Product Card */
     .card-product {
       background: var(--surface-cream);
-      border: 1px solid var(--border-subtle);
-      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.25s ease;
+      border: 1px solid var(--border);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
       text-decoration: none;
       color: inherit;
       display: flex;
       flex-direction: column;
       height: 100%;
+      padding: 10px;
     }
     .card-product:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 14px 28px rgba(107, 29, 47, 0.08);
-      border-color: var(--maroon-accent);
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(128, 0, 32, 0.1);
+      border-color: var(--maroon);
       color: inherit;
     }
     .card-img-wrapper {
       position: relative;
       overflow: hidden;
-      background-color: #F0EDE8;
+      background-color: #EDE7DE;
       padding-top: 105%;
     }
     .card-img-wrapper img {
@@ -165,22 +237,22 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.6s ease;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .card-product:hover .card-img-wrapper img {
-      transform: scale(1.04);
+      transform: scale(1.06);
     }
 
-    /* Simple Clean Typography for Product Info */
+    /* Typography for Product Info */
     .cert-badge {
+      font-family: var(--font-serif);
       font-size: 10px;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: var(--maroon-accent);
-      background: var(--maroon-light);
+      color: var(--maroon);
+      background: rgba(128, 0, 32, 0.08);
       padding: 3px 8px;
-      font-weight: 600;
-      font-family: var(--font-sans);
+      font-weight: 700;
     }
     .weight-text {
       font-size: 12px;
@@ -189,11 +261,11 @@
       font-weight: 500;
     }
     .product-title {
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--primary-black);
-      line-height: 1.45;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-black);
+      line-height: 1.4;
       margin-bottom: 8px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -201,26 +273,146 @@
       overflow: hidden;
     }
     .karat-badge {
+      font-family: var(--font-serif);
       font-size: 11px;
-      font-weight: 600;
-      border: 1px solid var(--border-subtle);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border);
       padding: 2px 8px;
-      color: #555555;
-      font-family: var(--font-sans);
+      color: var(--maroon);
+      background: var(--bg-cream);
     }
     .price-tag {
-      font-family: var(--font-sans);
-      font-size: 16px;
+      font-family: var(--font-serif);
+      font-size: 17px;
       font-weight: 700;
-      color: var(--primary-black);
+      color: var(--text-black);
       letter-spacing: -0.01em;
+    }
+
+    /* Enhanced Footer Styles */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 3.5rem;
+      padding-bottom: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      background: var(--surface-cream);
+      margin-top: 4rem;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2.5rem;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      width: 100%;
+    }
+
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-black);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .footer-links a {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease, transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .footer-links a:hover {
+      color: var(--maroon);
+      transform: translateX(4px);
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .social-icons a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--maroon);
+      border-radius: 50%;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
+    }
+
+    .social-icons a svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .social-icons a:hover {
+      background: var(--maroon);
+      color: #FFFFFF;
+      border-color: var(--maroon);
+      transform: translateY(-4px) rotate(8deg);
+      box-shadow: 0 8px 20px rgba(128,0,32,0.3);
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      max-width: 1360px;
+      margin: 0 auto;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+      width: 100%;
+    }
+
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--text-black);
+      font-weight: 700;
+      letter-spacing: 0.12em;
     }
   </style>
 </head>
 <body>
 
+  <!-- Custom Magic Cursors -->
+  <div class="custom-cursor cursor-dot" id="cursorDot"></div>
+  <div class="custom-cursor cursor-ring" id="cursorRing"></div>
+
   <!-- Live Rate Benchmark Ticker (Per 10 Grams) -->
-  <header class="header-luxury py-3 px-4">
+  <header class="header-luxury py-3 px-4 reveal">
     <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-3" style="max-width: 1360px;">
       <div>
         <h3 class="m-0 text-uppercase fw-bold header-title">All Jewellery</h3>
@@ -238,7 +430,7 @@
   </header>
 
   <!-- Category Navigation -->
-  <div class="nav-luxury-container">
+  <div class="nav-luxury-container reveal">
     <div class="container-fluid px-4" style="max-width: 1360px;">
       <ul class="nav nav-luxury flex-nowrap overflow-auto" id="categoryTabs">
         <li class="nav-item">
@@ -266,7 +458,7 @@
   <main class="container-fluid py-5 px-4" style="max-width: 1360px;">
     
     <!-- Multi-Filter Suite -->
-    <div class="filter-panel" data-aos="fade-up">
+    <div class="filter-panel reveal">
       <div class="row g-3 align-items-end">
         
         <div class="col-lg-3 col-md-6">
@@ -330,7 +522,7 @@
     </div>
 
     <!-- Active Item Count -->
-    <div class="d-flex justify-content-between align-items-center mb-4 text-muted small" style="font-family: var(--font-sans);">
+    <div class="d-flex justify-content-between align-items-center mb-4 text-muted small reveal" style="font-family: var(--font-sans);">
       <div><span id="resultsCount" class="fw-bold text-dark">0</span> Designs Available</div>
     </div>
 
@@ -344,10 +536,57 @@
 
   </main>
 
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    AOS.init({ duration: 600, once: true, offset: 40 });
+  <!-- Enhanced Footer -->
+  <footer class="reveal">
+    <div class="footer-top">
+      <!-- Col 1: Brand Info -->
+      <div class="footer-col">
+        <span class="footer-brand">SUMAN JEWELLERS</span>
+        <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">Exquisite hallmarked gold, certified diamonds, and fine silver artistry since 1996.</p>
+        <div class="social-icons">
+          <a href="https://www.instagram.com/sumanjewellers1996/" target="_blank" title="Instagram">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="https://facebook.com" target="_blank" title="Facebook">
+            <svg viewBox="0 0 24 24"><path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.378 14.5 5 15.5 5H18V0h-3.808C10.59 0 9 1.581 9 4.615V8z"/></svg>
+          </a>
+          <a href="https://youtube.com" target="_blank" title="YouTube">
+            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <a href="https://wa.me/917840000934?text=Hello%20Suman%20Jewellers" target="_blank" title="WhatsApp">
+            <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+          </a>
+        </div>
+      </div>
 
+      <!-- Col 2: Quick Links -->
+      <div class="footer-col">
+        <span class="footer-col-title">Quick Links</span>
+        <div class="footer-links">
+          <a href="https://www.sumanjewellers.co.in/collection" target="_blank">Collection</a>
+          <a href="https://maps.app.goo.gl/iAv32xCsxuh1K7pa8" target="_blank">Visit Store</a>
+          <a href="https://www.sumanjewellers.co.in/about/blogs" target="_blank">Blogs</a>
+          <a href="https://www.sumanjewellers.co.in/about/contact-us" target="_blank">Contact Us</a>
+        </div>
+      </div>
+
+      <!-- Col 3: Kitty & Savings -->
+      <div class="footer-col">
+        <span class="footer-col-title">Schemes & Kitty</span>
+        <div class="footer-links">
+          <a href="https://www.sumanjewellers.co.in/about/golden-rose-assured" target="_blank">Monthly Kitty (12+1)</a>
+          <a href="https://www.sumanjewellers.co.in/about/golden-rose-magic-scheme" target="_blank">Lucky Draw / Magic Scheme</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span class="footer-brand">SUMAN JEWELLERS</span>
+      <span>&copy; 2026 Suman Jewellers. All Rights Reserved.</span>
+    </div>
+  </footer>
+
+  <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbz5uc_CI0_NhdStVcFhtvDJ7PORoGu7qzlx_JL44S1G4tQmvxpo9tPRicv9a_rNrqT5/exec";
     let STORE_DATA = null;
     let ACTIVE_CATEGORY = 'ALL';
@@ -423,7 +662,6 @@
       const sortOrder = document.getElementById('sortFilter').value;
 
       let filtered = STORE_DATA.products.map(p => {
-        // Compute live accurate price for each product
         return { ...p, calculatedPrice: calculateItemPrice(p) };
       }).filter(p => {
         const matchCat = ACTIVE_CATEGORY === 'ALL' || p.mainCategory === ACTIVE_CATEGORY;
@@ -470,14 +708,13 @@
 
       list.forEach((p, idx) => {
         const col = document.createElement('div');
-        col.className = 'col-xl-3 col-lg-4 col-sm-6';
-        col.setAttribute('data-aos', 'fade-up');
-        col.setAttribute('data-aos-delay', (idx % 4) * 60);
+        col.className = 'col-xl-3 col-lg-4 col-sm-6 reveal';
+        col.style.animationDelay = `${(idx % 4) * 0.05}s`;
 
         col.innerHTML = `
           <a href="product.html?id=${p.id}" class="card-product">
             <div class="card-img-wrapper">
-              <img src="${p.image}" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600'"/>
+              <img src="${p.image}" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600'" loading="lazy"/>
             </div>
             <div class="p-3 d-flex flex-column flex-grow-1">
               <div class="d-flex justify-content-between align-items-center mb-2">
@@ -494,9 +731,63 @@
         `;
         grid.appendChild(col);
       });
+
+      // Re-trigger scroll observer for dynamically rendered product cards
+      observeReveals();
     }
 
-    window.onload = loadStore;
+    function observeReveals() {
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+
+      reveals.forEach(r => observer.observe(r));
+    }
+
+    window.onload = () => {
+      loadStore();
+
+      // Custom Cursor Magic
+      const dot = document.getElementById('cursorDot');
+      const ring = document.getElementById('cursorRing');
+      
+      let mouseX = 0, mouseY = 0;
+      let ringX = 0, ringY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        dot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`;
+      });
+
+      function renderCursor() {
+        ringX += (mouseX - ringX) * 0.2;
+        ringY += (mouseY - ringY) * 0.2;
+        ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+        requestAnimationFrame(renderCursor);
+      }
+      requestAnimationFrame(renderCursor);
+
+      // Hover states for interactive elements
+      document.addEventListener('mouseover', (e) => {
+        if (e.target.closest('a, button, input, select, .card-product')) {
+          document.body.classList.add('hovering');
+        }
+      });
+      document.addEventListener('mouseout', (e) => {
+        if (e.target.closest('a, button, input, select, .card-product')) {
+          document.body.classList.remove('hovering');
+        }
+      });
+
+      observeReveals();
+    };
   </script>
 </body>
 </html>
