@@ -178,7 +178,7 @@
       border-radius: 0;
       padding: 9px 12px;
       font-size: 13px;
-      color: var(--primary-black);
+      color: var(--text-black);
       font-weight: 500;
       font-family: var(--font-sans);
     }
@@ -434,33 +434,33 @@
     <div class="container-fluid px-4" style="max-width: 1360px;">
       <ul class="nav nav-luxury flex-nowrap overflow-auto" id="categoryTabs">
         <li class="nav-item">
-          <button class="nav-link active" onclick="switchCategoryPage('ALL')">All Pieces</button>
+          <button class="nav-link active" onclick="switchCategoryPage('ALL', this)">All Pieces</button>
         </li>
         <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Gold Jewellery')">Gold Jewellery</button>
+          <button class="nav-link" onclick="switchCategoryPage('Gold Jewellery', this)">Gold Jewellery</button>
         </li>
         <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Diamond Jewellery')">Diamond Jewellery</button>
+          <button class="nav-link" onclick="switchCategoryPage('Diamond Jewellery', this)">Diamond Jewellery</button>
         </li>
         <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Silver Jewellery')">Silver Jewellery</button>
+          <button class="nav-link" onclick="switchCategoryPage('Silver Jewellery', this)">Silver Jewellery</button>
         </li>
         <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Silver Artifacts')">Silver Articles</button>
+          <button class="nav-link" onclick="switchCategoryPage('Silver Artifacts', this)">Silver Articles</button>
         </li>
         <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Coin & Ginny')">Coins & Ginni</button>
+          <button class="nav-link" onclick="switchCategoryPage('Coin & Ginny', this)">Coins & Ginni</button>
         </li>
       </ul>
     </div>
   </div>
 
   <main class="container-fluid py-5 px-4" style="max-width: 1360px;">
-    
+
     <!-- Multi-Filter Suite -->
     <div class="filter-panel reveal">
       <div class="row g-3 align-items-end">
-        
+
         <div class="col-lg-3 col-md-6">
           <label class="filter-label">Search Collection</label>
           <input type="text" id="searchBox" class="form-control search-luxury" placeholder="Search by name, weight, or stone..." onkeyup="applyAllFilters()">
@@ -588,10 +588,14 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbz5uc_CI0_NhdStVcFhtvDJ7PORoGu7qzlx_JL44S1G4tQmvxpo9tPRicv9a_rNrqT5/exec";
+    const CACHE_KEY = "SJ_STORE_CACHE";
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'><rect width='600' height='600' fill='#EDE7DE'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#800020' font-family='Georgia, serif' font-size='22' letter-spacing='3'>SUMAN JEWELLERS</text></svg>"
+    );
+
     let STORE_DATA = null;
     let ACTIVE_CATEGORY = 'ALL';
 
-    // Exact dynamic price calculation (Per 10 Gram base divided by 10)
     function calculateItemPrice(p) {
       if (!STORE_DATA || !STORE_DATA.rates) return Number(p.finalPrice || 0);
 
@@ -599,7 +603,6 @@
       const silver10g = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920);
       const gold22k10g = Number(STORE_DATA.rates.gold22kPer10g || STORE_DATA.rates.gold22k || 68000);
 
-      // Derive per-gram rate (divide by 10)
       const silverPerGram = silver10g > 1000 ? (silver10g / 10) : silver10g;
       const gold22kPerGram = gold22k10g > 10000 ? (gold22k10g / 10) : gold22k10g;
 
@@ -624,22 +627,46 @@
       return Math.round(subtotal + gst);
     }
 
+    function applyStoreData(data) {
+      STORE_DATA = data;
+      document.getElementById('rateGold22').innerText = Number(STORE_DATA.rates.gold22kPer10g || STORE_DATA.rates.gold22k || 68000).toLocaleString('en-IN');
+      document.getElementById('rateSilver').innerText = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920).toLocaleString('en-IN');
+      applyAllFilters();
+    }
+
     async function loadStore() {
+      const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        try {
+          applyStoreData(JSON.parse(cachedRaw));
+        } catch (err) {
+          sessionStorage.removeItem(CACHE_KEY);
+        }
+      }
+
       try {
         const res = await fetch(API_URL);
-        STORE_DATA = await res.json();
-        document.getElementById('rateGold22').innerText = Number(STORE_DATA.rates.gold22kPer10g || STORE_DATA.rates.gold22k || 68000).toLocaleString('en-IN');
-        document.getElementById('rateSilver').innerText = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920).toLocaleString('en-IN');
-        applyAllFilters();
+        const freshData = await res.json();
+        const freshRaw = JSON.stringify(freshData);
+        if (freshRaw !== cachedRaw) {
+          try {
+            sessionStorage.setItem(CACHE_KEY, freshRaw);
+          } catch (quotaErr) {
+            sessionStorage.removeItem(CACHE_KEY);
+          }
+          applyStoreData(freshData);
+        }
       } catch (e) {
-        document.getElementById('catalogueGrid').innerHTML = `<div class="col-12 text-center py-5 text-muted">Unable to retrieve live inventory.</div>`;
+        if (!STORE_DATA) {
+          document.getElementById('catalogueGrid').innerHTML = `<div class="col-12 text-center py-5 text-muted">Unable to retrieve live inventory.</div>`;
+        }
       }
     }
 
-    function switchCategoryPage(cat) {
+    function switchCategoryPage(cat, tabEl) {
       ACTIVE_CATEGORY = cat;
       document.querySelectorAll('#categoryTabs .nav-link').forEach(tab => tab.classList.remove('active'));
-      event.target.classList.add('active');
+      if (tabEl) tabEl.classList.add('active');
       applyAllFilters();
     }
 
@@ -711,10 +738,12 @@
         col.className = 'col-xl-3 col-lg-4 col-sm-6 reveal';
         col.style.animationDelay = `${(idx % 4) * 0.05}s`;
 
+        const imgSrc = p.image || FALLBACK_IMG;
+
         col.innerHTML = `
           <a href="product.html?id=${p.id}" class="card-product">
             <div class="card-img-wrapper">
-              <img src="${p.image}" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600'" loading="lazy"/>
+              <img src="${imgSrc}" alt="${p.title}" onerror="this.src=FALLBACK_IMG" loading="lazy"/>
             </div>
             <div class="p-3 d-flex flex-column flex-grow-1">
               <div class="d-flex justify-content-between align-items-center mb-2">
@@ -732,7 +761,6 @@
         grid.appendChild(col);
       });
 
-      // Re-trigger scroll observer for dynamically rendered product cards
       observeReveals();
     }
 
@@ -753,10 +781,9 @@
     window.onload = () => {
       loadStore();
 
-      // Custom Cursor Magic
       const dot = document.getElementById('cursorDot');
       const ring = document.getElementById('cursorRing');
-      
+
       let mouseX = 0, mouseY = 0;
       let ringX = 0, ringY = 0;
 
@@ -774,7 +801,6 @@
       }
       requestAnimationFrame(renderCursor);
 
-      // Hover states for interactive elements
       document.addEventListener('mouseover', (e) => {
         if (e.target.closest('a, button, input, select, .card-product')) {
           document.body.classList.add('hovering');
