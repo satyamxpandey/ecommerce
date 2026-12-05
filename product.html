@@ -348,40 +348,101 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbz5uc_CI0_NhdStVcFhtvDJ7PORoGu7qzlx_JL44S1G4tQmvxpo9tPRicv9a_rNrqT5/exec";
+    const CACHE_KEY = "SJ_STORE_CACHE";
     const WHATSAPP_PHONE = "917840000934";
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'><rect width='600' height='600' fill='#EDE7DE'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#800020' font-family='Georgia, serif' font-size='22' letter-spacing='3'>SUMAN JEWELLERS</text></svg>"
+    );
 
     const urlParams = new URLSearchParams(window.location.search);
     const PRODUCT_ID = urlParams.get('id');
 
     let STORE_DATA = null;
     let ITEM = null;
+    let HD_IMAGE_SRC = null;
+    let HD_FETCH_STARTED = false;
+
+    async function fetchHdBase64(productId) {
+      if (HD_FETCH_STARTED || !productId) return;
+      HD_FETCH_STARTED = true;
+
+      const cacheKey = 'SJ_HD_IMG_' + productId;
+      const cachedHd = sessionStorage.getItem(cacheKey);
+      if (cachedHd) {
+        HD_IMAGE_SRC = cachedHd;
+        const imgEl = document.getElementById('productHdImage');
+        if (imgEl) imgEl.src = cachedHd;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}?action=getImage&id=${encodeURIComponent(productId)}`);
+        const data = await res.json();
+        if (data && data.success && data.hdImage) {
+          HD_IMAGE_SRC = data.hdImage;
+          try {
+            sessionStorage.setItem(cacheKey, data.hdImage);
+          } catch (quotaErr) {
+            // Safe fallback if sessionStorage is full
+          }
+          const imgEl = document.getElementById('productHdImage');
+          if (imgEl) imgEl.src = data.hdImage;
+        }
+      } catch (err) {
+        // Retain standard Base64 image seamlessly on network issue
+      }
+    }
+
+    function hydrateProduct(data) {
+      STORE_DATA = data;
+      ITEM = PRODUCT_ID ? STORE_DATA.products.find(p => p.id === PRODUCT_ID) : STORE_DATA.products[0];
+
+      if (!ITEM) {
+        document.getElementById('mainStage').innerHTML = `
+          <div class="text-center py-5">
+            <h4 class="brand-font">Designation Not Found</h4>
+            <a href="index.html" class="btn btn-outline-dark mt-3 rounded-0 text-uppercase small">Return to Vault</a>
+          </div>
+        `;
+        return;
+      }
+      renderProductStage(ITEM.karat);
+      fetchHdBase64(ITEM.id);
+    }
 
     async function loadProduct() {
+      const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        try {
+          hydrateProduct(JSON.parse(cachedRaw));
+        } catch (err) {
+          sessionStorage.removeItem(CACHE_KEY);
+        }
+      }
+
       try {
         const res = await fetch(API_URL);
-        STORE_DATA = await res.json();
-        
-        ITEM = PRODUCT_ID ? STORE_DATA.products.find(p => p.id === PRODUCT_ID) : STORE_DATA.products[0];
-        
-        if (!ITEM) {
-          document.getElementById('mainStage').innerHTML = `
-            <div class="text-center py-5">
-              <h4 class="brand-font">Designation Not Found</h4>
-              <a href="index.html" class="btn btn-outline-dark mt-3 rounded-0 text-uppercase small">Return to Vault</a>
-            </div>
-          `;
-          return;
+        const freshData = await res.json();
+        const freshRaw = JSON.stringify(freshData);
+        if (freshRaw !== cachedRaw) {
+          try {
+            sessionStorage.setItem(CACHE_KEY, freshRaw);
+          } catch (quotaErr) {
+            sessionStorage.removeItem(CACHE_KEY);
+          }
+          hydrateProduct(freshData);
         }
-        renderProductStage(ITEM.karat);
-      } catch(err) {
-        document.getElementById('mainStage').innerHTML = `<div class="text-center text-muted py-5">Error connecting with vault.</div>`;
+      } catch (err) {
+        if (!ITEM) {
+          document.getElementById('mainStage').innerHTML = `<div class="text-center text-muted py-5">Error connecting with vault.</div>`;
+        }
       }
     }
 
     function calculatePrice(selectedKarat) {
       let metalCost = 0;
       const isSilver = ITEM.mainCategory.includes('Silver');
-      
+
       if (isSilver) {
         const factor = (selectedKarat === '925') ? 0.9250 : 1.0000;
         const silver10g = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920);
@@ -417,7 +478,7 @@
     function renderProductStage(selectedKarat) {
       const calc = calculatePrice(selectedKarat);
       const isSilver = ITEM.mainCategory.includes('Silver');
-      const waMsg = encodeURIComponent(`Inquiry for bespoke piece: "${ITEM.title}" (${selectedKarat} Purity) at dynamic benchmark valuation of ₹${calc.finalPrice.toLocaleString('en-IN')}.`);
+      const waMsg = encodeURIComponent(`Enquiry for bespoke piece: "${ITEM.title}" (${selectedKarat} Purity) at dynamic benchmark valuation of ₹${calc.finalPrice.toLocaleString('en-IN')}.`);
       const waLink = `https://wa.me/${WHATSAPP_PHONE}?text=${waMsg}`;
 
       let stoneRows = '';
@@ -431,26 +492,27 @@
       }
 
       const karatOptions = isSilver ? ['925', '999'] : ['9K', '14K', '18K', '22K', '24K'];
+      const displayImg = HD_IMAGE_SRC || ITEM.image || FALLBACK_IMG;
 
       document.getElementById('mainStage').innerHTML = `
         <div class="mb-4 reveal">
           <a href="index.html" class="text-muted text-decoration-none small text-uppercase" style="letter-spacing: 0.1em;">
-            ← Return to Vault
+            &larr; Return to Vault
           </a>
         </div>
 
         <div class="row g-5">
           <div class="col-lg-6 reveal">
-            <img src="${ITEM.image}" class="product-img-stage" alt="${ITEM.title}" onerror="this.src='https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600'" loading="lazy">
+            <img id="productHdImage" src="${displayImg}" class="product-img-stage" alt="${ITEM.title}" onerror="this.src=FALLBACK_IMG" loading="eager">
           </div>
-          
+
           <div class="col-lg-6 reveal">
             <div class="detail-card">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-uppercase small fw-bold" style="color: var(--maroon); letter-spacing: 0.1em;">${ITEM.certificate || 'BIS Hallmarked'}</span>
                 <span class="text-muted small">${ITEM.mainCategory}</span>
               </div>
-              
+
               <h2 class="brand-font mb-3">${ITEM.title}</h2>
               <p class="text-muted small mb-4" style="line-height: 1.7;">${ITEM.description || 'Mastercrafted precious piece finished with authentic purity hallmarks.'}</p>
 
@@ -489,7 +551,7 @@
               </div>
 
               <a href="${waLink}" target="_blank" class="btn btn-order-wa w-100 d-block text-center text-decoration-none">
-                Inquire via WhatsApp Concierge
+                Enquire via WhatsApp Concierge
               </a>
             </div>
           </div>
@@ -516,10 +578,9 @@
     window.onload = () => {
       loadProduct();
 
-      // Custom Cursor Magic
       const dot = document.getElementById('cursorDot');
       const ring = document.getElementById('cursorRing');
-      
+
       let mouseX = 0, mouseY = 0;
       let ringX = 0, ringY = 0;
 
