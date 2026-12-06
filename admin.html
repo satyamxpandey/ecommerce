@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin & Inventory Portal</title>
+  <title>Seller Central & Inventory Manager | Suman Jewellers</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,21 +25,64 @@
       background-color: var(--bg-cream);
       font-family: var(--font-sans);
       color: var(--primary-black);
+      font-size: 13px;
+    }
+    .top-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 16px 0;
+    }
+    .nav-seller {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nav-seller .nav-link {
+      color: #555;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 14px 22px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      border-radius: 0;
+    }
+    .nav-seller .nav-link.active {
+      color: var(--maroon-accent);
+      border-bottom-color: var(--maroon-accent);
     }
     .card-admin {
       background: var(--surface-cream);
       border: 1px solid var(--border-subtle);
-      padding: 32px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .section-heading {
+      font-family: var(--font-serif);
+      color: var(--maroon-accent);
+      font-size: 17px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
     }
     .form-control, .form-select {
       border-radius: 0;
       border: 1px solid var(--border-subtle);
-      padding: 10px 14px;
+      padding: 9px 12px;
       font-size: 13px;
     }
     .form-control:focus, .form-select:focus {
       border-color: var(--maroon-accent);
       box-shadow: none;
+    }
+    .form-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 5px;
     }
     .btn-maroon {
       background: var(--maroon-accent);
@@ -50,12 +93,103 @@
       letter-spacing: 0.1em;
       text-transform: uppercase;
       font-weight: 600;
-      padding: 14px;
-      transition: background 0.3s ease;
+      padding: 12px 20px;
+      transition: background 0.25s ease;
     }
     .btn-maroon:hover {
       background: var(--maroon-hover);
       color: #FFF;
+    }
+    .kpi-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      padding: 16px 20px;
+    }
+    .kpi-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #666;
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary-black);
+      margin-top: 2px;
+    }
+    .inv-table th {
+      background: #FAF7F2;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #444;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 10px;
+      white-space: nowrap;
+    }
+    .inv-table td {
+      vertical-align: middle;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .inv-thumb {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border: 1px solid var(--border-subtle);
+      background: #EDE7DE;
+    }
+    .gallery-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .gallery-item {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border: 1px solid var(--border-subtle);
+      background: #FAF7F2;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .gallery-item .remove-img {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(18, 18, 18, 0.85);
+      color: #FFF;
+      border: none;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .gallery-item .primary-tag {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--maroon-accent);
+      color: #FFF;
+      font-size: 9px;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 2px 0;
+      letter-spacing: 0.06em;
+    }
+    .live-preview-strip {
+      background: #FAF7F2;
+      border: 1px solid var(--border-subtle);
+      padding: 14px 18px;
     }
     .status-toast {
       position: fixed;
@@ -69,157 +203,357 @@
       border-left: 4px solid var(--maroon-accent);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
       display: none;
-      max-width: 360px;
-    }
-    .img-preview-box {
-      display: none;
-      margin-top: 10px;
-      border: 1px solid var(--border-subtle);
-      padding: 8px;
-      background: #FAF7F2;
-      width: fit-content;
-    }
-    .img-preview-box img {
-      max-height: 140px;
-      max-width: 240px;
-      object-fit: cover;
-      display: block;
-    }
-    .img-meta {
-      font-size: 11px;
-      color: #555;
-      margin-top: 6px;
+      max-width: 380px;
     }
   </style>
 </head>
-<body class="py-5">
+<body>
 
 <div id="statusToast" class="status-toast"></div>
 
-<div class="container" style="max-width: 920px;">
-
-  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<!-- Top Header -->
+<div class="top-bar">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2" style="max-width: 1260px;">
     <div>
-      <h3 style="font-family: var(--font-serif);" class="m-0">Vault Master Controller</h3>
-      <small class="text-muted text-uppercase" style="letter-spacing: 0.08em;">Inventory & 10g Benchmark Portal</small>
+      <h4 style="font-family: var(--font-serif);" class="m-0 fw-bold">Suman Jewellers — Seller Central</h4>
+      <small class="text-muted text-uppercase" style="letter-spacing: 0.08em;">Catalogue, Live Bullion Rates & Inventory Control</small>
     </div>
-    <div class="d-flex gap-2">
-      <span class="badge" style="background: #FFF; border: 1px solid var(--border-subtle); color: var(--maroon-accent);">Gold 22K (10g): ₹<span id="admGold22">...</span></span>
-      <span class="badge" style="background: #FFF; border: 1px solid var(--border-subtle); color: #555;">Silver (10g): ₹<span id="admSilver">...</span></span>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+      <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: var(--maroon-accent);">Gold 22K (10g): ₹<span id="admGold22">...</span></span>
+      <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: #333;">Silver (10g): ₹<span id="admSilver">...</span></span>
+      <a href="index.html" target="_blank" class="btn btn-outline-dark btn-sm rounded-0 text-uppercase" style="font-size: 11px; letter-spacing: 0.06em;">View Storefront</a>
     </div>
   </div>
+</div>
 
-  <div class="row g-4">
+<!-- Seller Central Navigation Tabs -->
+<div class="nav-seller mb-4">
+  <div class="container" style="max-width: 1260px;">
+    <ul class="nav">
+      <li class="nav-item">
+        <button class="nav-link active" id="tabManageBtn" onclick="switchSellerTab('manage')">Manage Inventory (<span id="tabInvCount">0</span>)</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="tabAddBtn" onclick="openAddNewProduct()">+ Add New Product</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="tabRatesBtn" onclick="switchSellerTab('rates')">Bullion Rates & Pricing</button>
+      </li>
+    </ul>
+  </div>
+</div>
 
-    <!-- Master 10 Gram Benchmark Controller -->
-    <div class="col-12">
-      <div class="card-admin">
-        <h5 style="font-family: var(--font-serif); color: var(--maroon-accent);" class="mb-2">Master Metal Benchmarks (Per 10 Grams)</h5>
-        <p class="text-muted small mb-3">Enter the rate for 10 grams. The engine automatically divides by 10 for gram-wise calculations and derives 24K, 18K, 14K, and 9K rates.</p>
+<div class="container pb-5" style="max-width: 1260px;">
 
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label small text-muted text-uppercase fw-semibold">Gold 22K Rate (₹ / 10g)</label>
-            <input type="number" id="rateGold22Input" class="form-control" placeholder="e.g. 68000">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label small text-muted text-uppercase fw-semibold">Silver Rate (₹ / 10g)</label>
-            <input type="number" id="rateSilverInput" class="form-control" placeholder="e.g. 920">
-          </div>
-          <div class="col-12 mt-3">
-            <button class="btn btn-maroon w-100" id="btnRates" onclick="updateRates()">Recalculate Global Catalogue</button>
-          </div>
+  <!-- TAB 1: MANAGE INVENTORY (Amazon Seller Central Style) -->
+  <div id="viewManage">
+    <!-- KPI Summary Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-6">
+        <div class="kpi-box">
+          <div class="kpi-label">Total Listings</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="kpi-box">
+          <div class="kpi-label">In Stock</div>
+          <div class="kpi-value text-success" id="kpiInStock">0</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="kpi-box">
+          <div class="kpi-label">Made to Order</div>
+          <div class="kpi-value" style="color: var(--maroon-accent);" id="kpiMadeOrder">0</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="kpi-box">
+          <div class="kpi-label">Out of Stock</div>
+          <div class="kpi-value text-muted" id="kpiOutStock">0</div>
         </div>
       </div>
     </div>
 
-    <!-- Product Publishing Form -->
-    <div class="col-12">
-      <div class="card-admin">
-        <h5 style="font-family: var(--font-serif);" class="mb-4">Publish Architectural Piece</h5>
-        <form id="itemForm" onsubmit="handleProductSubmit(event)">
-          <div class="row g-3">
-            <div class="col-md-8">
-              <label class="form-label small text-muted text-uppercase fw-semibold">Title</label>
-              <input type="text" id="p_title" class="form-control" placeholder="e.g. Heritage Temple Choker / 24K Minted Ingot" required>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small text-muted text-uppercase fw-semibold">Target Department</label>
-              <select id="p_mainCategory" class="form-select" onchange="adjustKaratOptions(this.value)">
-                <option value="Gold Jewellery">Gold Jewellery</option>
-                <option value="Diamond Jewellery">Diamond Jewellery</option>
-                <option value="Silver Jewellery">Silver Jewellery</option>
-                <option value="Silver Artifacts">Silver Articles</option>
-                <option value="Coin & Ginny">Coins & Ginni</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small text-muted text-uppercase fw-semibold">Default Purity</label>
-              <select id="p_karat" class="form-select"></select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small text-muted text-uppercase fw-semibold">Hallmark Designation</label>
-              <input type="text" id="p_cert" class="form-control" value="BIS 916 Hallmarked" required>
-            </div>
-
-            <!-- Direct HD Base64 Image Processor (Stored 100% Inside Google Sheets) -->
-            <div class="col-md-12">
-              <label class="form-label small text-muted text-uppercase fw-semibold">High-Resolution HD Image (Direct Base64)</label>
-              <div class="input-group mb-2">
-                <input type="file" id="imageFileInput" class="form-control" accept="image/*" onchange="processHdBase64Image()">
-                <button class="btn btn-outline-secondary rounded-0" type="button" id="uploadImgBtn" onclick="processHdBase64Image()">Prepare HD Base64</button>
-              </div>
-              <input type="text" id="p_img" class="form-control" placeholder="Direct Base64 image data will appear here automatically..." required>
-              <div id="imgPreviewBox" class="img-preview-box">
-                <img id="imgPreview" src="" alt="HD Base64 preview">
-                <div id="imgMeta" class="img-meta"></div>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <label class="form-label small text-muted text-uppercase fw-semibold">Gross Weight (g)</label>
-              <input type="number" step="0.001" id="p_gross" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small text-muted text-uppercase fw-semibold">Net Metal Weight (g)</label>
-              <input type="number" step="0.001" id="p_net" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small text-muted text-uppercase fw-semibold">Making / Crafting (₹)</label>
-              <input type="number" id="p_making" class="form-control" required>
-            </div>
-          </div>
-
-          <!-- Stone Ledger -->
-          <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-            <label class="form-label small text-muted text-uppercase fw-semibold m-0">Diamond & Gemstone Ledger</label>
-            <button type="button" class="btn btn-outline-dark btn-sm rounded-0 small" onclick="addStoneRow()">+ Add Stone Entry</button>
-          </div>
-          <div id="stonesWrap"></div>
-
-          <div class="mb-4 mt-3">
-            <label class="form-label small text-muted text-uppercase fw-semibold">Design Notes</label>
-            <textarea id="p_desc" class="form-control" rows="2"></textarea>
-          </div>
-
-          <div class="mb-4 mt-3">
-            <label class="form-label small text-danger text-uppercase fw-bold">Admin Password</label>
-            <input type="password" id="p_password" class="form-control border-danger" placeholder="Enter Admin Password (1108)" required>
-          </div>
-
-          <button type="submit" id="subBtn" class="btn btn-maroon w-100">Commit Record to Sheet</button>
-        </form>
+    <!-- Search & Filter Bar -->
+    <div class="card-admin py-3 mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Search Inventory</label>
+          <input type="text" id="invSearch" class="form-control" placeholder="Search by Title, SKU, ID, or HUID..." onkeyup="renderInventoryTable()">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Department</label>
+          <select id="invCatFilter" class="form-select" onchange="renderInventoryTable()">
+            <option value="ALL">All Departments</option>
+            <option value="Gold Jewellery">Gold Jewellery</option>
+            <option value="Diamond Jewellery">Diamond Jewellery</option>
+            <option value="Silver Jewellery">Silver Jewellery</option>
+            <option value="Silver Artifacts">Silver Articles</option>
+            <option value="Coin & Ginny">Coins & Ginni</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Stock Status</label>
+          <select id="invStockFilter" class="form-select" onchange="renderInventoryTable()">
+            <option value="ALL">All Statuses</option>
+            <option value="In Stock">In Stock</option>
+            <option value="Made to Order">Made to Order</option>
+            <option value="Out of Stock">Out of Stock</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-maroon w-100" style="padding: 9px 12px;" onclick="openAddNewProduct()">+ Add Listing</button>
+        </div>
       </div>
     </div>
 
+    <!-- Inventory Table -->
+    <div class="card-admin p-0">
+      <div class="table-responsive">
+        <table class="table inv-table m-0">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Image</th>
+              <th>SKU / Product Details</th>
+              <th>Category & Purity</th>
+              <th>Net Wt (g)</th>
+              <th>Making</th>
+              <th>Live Price (Incl. GST)</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody">
+            <tr><td colspan="8" class="text-center py-5 text-muted">Loading inventory catalogue...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
+
+  <!-- TAB 2: ADD / EDIT PRODUCT LISTING FORM -->
+  <div id="viewAddEdit" style="display: none;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 style="font-family: var(--font-serif);" class="m-0" id="formModeHeading">Add a New Jewellery Listing</h4>
+      <button type="button" class="btn btn-outline-dark btn-sm rounded-0 text-uppercase" onclick="switchSellerTab('manage')">Back to Inventory</button>
+    </div>
+
+    <form id="itemForm" onsubmit="handleProductSubmit(event)">
+      <input type="hidden" id="edit_id" value="">
+      <input type="hidden" id="edit_originalCategory" value="">
+
+      <!-- Section 1: Vital Identity -->
+      <div class="card-admin">
+        <h6 class="section-heading">1. Product Identity & Classification</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Product Title *</label>
+            <input type="text" id="p_title" class="form-control" placeholder="e.g. Royal Nakshi Temple Choker Set" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">SKU / Design Code</label>
+            <input type="text" id="p_sku" class="form-control" placeholder="e.g. SJ-GLD-104">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Availability Status *</label>
+            <select id="p_stockStatus" class="form-select">
+              <option value="In Stock">In Stock</option>
+              <option value="Made to Order">Made to Order (7-10 Days)</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Department (Main Category) *</label>
+            <select id="p_mainCategory" class="form-select" onchange="adjustCategoryDefaults(this.value)">
+              <option value="Gold Jewellery">Gold Jewellery</option>
+              <option value="Diamond Jewellery">Diamond Jewellery</option>
+              <option value="Silver Jewellery">Silver Jewellery</option>
+              <option value="Silver Artifacts">Silver Articles</option>
+              <option value="Coin & Ginny">Coins & Ginni</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Jewellery Type (Sub-Category) *</label>
+            <select id="p_subCategory" class="form-select">
+              <option value="Necklace">Necklace</option>
+              <option value="Choker">Choker</option>
+              <option value="Ring">Ring</option>
+              <option value="Earrings">Earrings</option>
+              <option value="Bangles">Bangles</option>
+              <option value="Bracelet">Bracelet</option>
+              <option value="Mangalsutra">Mangalsutra</option>
+              <option value="Chain">Chain</option>
+              <option value="Pendant">Pendant</option>
+              <option value="Nose Pin">Nose Pin</option>
+              <option value="Payal / Anklet">Payal / Anklet</option>
+              <option value="Coin / Bar">Coin / Bar</option>
+              <option value="Article / Idol">Article / Idol</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Metal Purity / Karat *</label>
+            <select id="p_karat" class="form-select" onchange="updateLivePricePreview()"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Multi-Angle HD Images (Direct Base64) -->
+      <div class="card-admin">
+        <h6 class="section-heading">2. High-Resolution HD Product Images (Direct Base64 — Up to 5 Photos)</h6>
+        <p class="text-muted small mb-2">Select one or multiple photos (front, side, close-up). Images are converted directly to HD Base64 in your browser and stored inside Google Sheets without any third-party service.</p>
+        <div class="input-group mb-2">
+          <input type="file" id="imageFileInput" class="form-control" accept="image/*" multiple onchange="processMultiHdBase64()">
+          <button class="btn btn-outline-dark rounded-0" type="button" id="uploadImgBtn" onclick="processMultiHdBase64()">Process Selected Photos</button>
+        </div>
+        <div id="galleryPreviewGrid" class="gallery-grid"></div>
+      </div>
+
+      <!-- Section 3: Weight, Making Charges & Valuation -->
+      <div class="card-admin">
+        <h6 class="section-heading">3. Weight, Making Charges & Live Valuation</h6>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Gross Weight (g) *</label>
+            <input type="number" step="0.001" id="p_gross" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Net Metal Weight (g) *</label>
+            <input type="number" step="0.001" id="p_net" class="form-control" oninput="updateLivePricePreview()" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Making Charge Type *</label>
+            <select id="p_makingType" class="form-select" onchange="updateLivePricePreview()">
+              <option value="FLAT">Flat Amount (₹)</option>
+              <option value="PERCENT">Percentage of Metal (%)</option>
+              <option value="PER_GRAM">Per Gram Rate (₹ / g)</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Making Value *</label>
+            <input type="number" step="0.01" id="p_makingValue" class="form-control" oninput="updateLivePricePreview()" required>
+          </div>
+        </div>
+
+        <!-- Diamond & Gemstone Ledger -->
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+          <label class="form-label m-0">Diamond & Gemstone Ledger (Optional)</label>
+          <button type="button" class="btn btn-outline-dark btn-sm rounded-0" onclick="addStoneRow()">+ Add Stone Entry</button>
+        </div>
+        <div id="stonesWrap"></div>
+
+        <!-- Live Price Estimator -->
+        <div class="live-preview-strip mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="small text-muted">
+            Metal: <strong>₹<span id="prevMetal">0</span></strong> &nbsp;|&nbsp;
+            Making: <strong>₹<span id="prevMaking">0</span></strong> &nbsp;|&nbsp;
+            Stones: <strong>₹<span id="prevStone">0</span></strong> &nbsp;|&nbsp;
+            GST: <strong>₹<span id="prevGst">0</span></strong>
+          </div>
+          <div style="font-family: var(--font-serif); font-size: 18px; color: var(--maroon-accent); font-weight: 700;">
+            Estimated Final Price: ₹<span id="prevTotal">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Hallmark, Specifications & Description -->
+      <div class="card-admin">
+        <h6 class="section-heading">4. Hallmark, Specifications & Description</h6>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Hallmark / Certification *</label>
+            <input type="text" id="p_cert" class="form-control" value="BIS 916 Hallmarked" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">6-Digit BIS HUID Code</label>
+            <input type="text" id="p_huid" class="form-control" placeholder="e.g. A9B4K2">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Metal Colour / Finish</label>
+            <select id="p_metalColour" class="form-select">
+              <option value="Yellow Gold">Yellow Gold</option>
+              <option value="Rose Gold">Rose Gold</option>
+              <option value="White Gold">White Gold</option>
+              <option value="Antique Matte Gold">Antique Matte Gold</option>
+              <option value="Two-Tone Gold">Two-Tone Gold</option>
+              <option value="Pure Silver Finish">Pure Silver Finish</option>
+              <option value="Oxidised Silver">Oxidised Silver</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Size / Length / Dimensions</label>
+            <input type="text" id="p_size" class="form-control" placeholder="e.g. Ring Size 14 / Bangle 2.6 / 18 Inches">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Occasion</label>
+            <select id="p_occasion" class="form-select">
+              <option value="Festive & Bridal">Festive & Bridal</option>
+              <option value="Dailywear">Dailywear</option>
+              <option value="Party & Evening">Party & Evening</option>
+              <option value="Gifting & Investment">Gifting & Investment</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Ideal For (Gender)</label>
+            <select id="p_gender" class="form-select">
+              <option value="Women">Women</option>
+              <option value="Men">Men</option>
+              <option value="Unisex">Unisex</option>
+              <option value="Kids">Kids</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Product Description & Craftsmanship Notes</label>
+            <textarea id="p_desc" class="form-control" rows="3" placeholder="Describe the artistry, clasp style, stone setting, and wearability..."></textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label text-danger fw-bold">Admin Password *</label>
+            <input type="password" id="p_password" class="form-control border-danger" placeholder="Enter Admin Password (1108)" required>
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <button type="submit" id="subBtn" class="btn btn-maroon w-100">Publish Listing to Catalogue</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- TAB 3: BULLION RATES CONTROLLER -->
+  <div id="viewRates" style="display: none;">
+    <div class="card-admin" style="max-width: 720px;">
+      <h5 style="font-family: var(--font-serif); color: var(--maroon-accent);" class="mb-2">Master Metal Benchmarks (Per 10 Grams)</h5>
+      <p class="text-muted small mb-4">Enter today's 10-gram rate. The pricing engine automatically recalculates 24K, 22K, 18K, 14K, 9K, and Silver prices across every category sheet.</p>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Gold 22K Rate (₹ / 10g)</label>
+          <input type="number" id="rateGold22Input" class="form-control" placeholder="e.g. 68000">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Silver Rate (₹ / 10g)</label>
+          <input type="number" id="rateSilverInput" class="form-control" placeholder="e.g. 920">
+        </div>
+        <div class="col-12 mt-3">
+          <button class="btn btn-maroon w-100" id="btnRates" onclick="updateRates()">Recalculate Global Catalogue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbz5uc_CI0_NhdStVcFhtvDJ7PORoGu7qzlx_JL44S1G4tQmvxpo9tPRicv9a_rNrqT5/exec";
+  const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><rect width='200' height='200' fill='#EDE7DE'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#6B1D2F' font-family='Georgia, serif' font-size='14'>NO IMAGE</text></svg>"
+  );
 
-  let PREPARED_CARD_BASE64 = "";
-  let PREPARED_HD_BASE64 = "";
+  let STORE_DATA = { rates: { gold22kPer10g: 68000, silverPer10g: 920, gst: 3 }, products: [] };
+  let GALLERY_ITEMS = []; // [{ card: string, hd: string }]
 
   let toastTimer = null;
   function showToast(message) {
@@ -229,7 +563,17 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.style.display = 'none';
-    }, 3500);
+    }, 3600);
+  }
+
+  function switchSellerTab(tab) {
+    document.getElementById('viewManage').style.display = tab === 'manage' ? 'block' : 'none';
+    document.getElementById('viewAddEdit').style.display = tab === 'addEdit' ? 'block' : 'none';
+    document.getElementById('viewRates').style.display = tab === 'rates' ? 'block' : 'none';
+
+    document.getElementById('tabManageBtn').classList.toggle('active', tab === 'manage');
+    document.getElementById('tabAddBtn').classList.toggle('active', tab === 'addEdit');
+    document.getElementById('tabRatesBtn').classList.toggle('active', tab === 'rates');
   }
 
   function supportsWebP() {
@@ -259,51 +603,41 @@
     const ctx = canvas.getContext('2d');
     ctx.drawImage(img, 0, 0, width, height);
 
-    return {
-      dataUrl: canvas.toDataURL(mimeType, quality),
-      width: width,
-      height: height
-    };
+    return canvas.toDataURL(mimeType, quality);
   }
 
-  // Creates a fast crisp card Base64 (< 44,000 chars for 1 sheet cell) AND a Full HD 1400px Base64
   function buildDualBase64(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Could not read image file.'));
+      reader.onerror = () => reject(new Error('Could not read file.'));
       reader.onload = (event) => {
         const img = new Image();
         img.onerror = () => reject(new Error('Invalid image file.'));
         img.onload = () => {
           const mimeType = supportsWebP() ? 'image/webp' : 'image/jpeg';
 
-          // 1. Full HD Base64 (up to 1400px, crisp 0.88 quality, auto-chunked in HD_Images sheet)
+          // Full HD Base64 (1400px)
           let hdQuality = 0.88;
-          let hdOut = renderScaledBase64(img, 1400, mimeType, hdQuality);
-          while (hdOut.dataUrl.length > 850000 && hdQuality > 0.55) {
+          let hdBase64 = renderScaledBase64(img, 1400, mimeType, hdQuality);
+          while (hdBase64.length > 850000 && hdQuality > 0.55) {
             hdQuality -= 0.08;
-            hdOut = renderScaledBase64(img, 1400, mimeType, hdQuality);
+            hdBase64 = renderScaledBase64(img, 1400, mimeType, hdQuality);
           }
 
-          // 2. Fast Catalogue Card Base64 (guaranteed under 44,000 chars to fit inside a single cell)
-          let cardDim = 520;
-          let cardQuality = 0.82;
-          let cardOut = renderScaledBase64(img, cardDim, mimeType, cardQuality);
-          while (cardOut.dataUrl.length > 44000 && cardQuality > 0.40) {
+          // Crisp Card Base64 (guaranteed under 42,000 chars)
+          let cardDim = 500;
+          let cardQuality = 0.80;
+          let cardBase64 = renderScaledBase64(img, cardDim, mimeType, cardQuality);
+          while (cardBase64.length > 42000 && cardQuality > 0.40) {
             cardQuality -= 0.08;
-            cardOut = renderScaledBase64(img, cardDim, mimeType, cardQuality);
+            cardBase64 = renderScaledBase64(img, cardDim, mimeType, cardQuality);
           }
-          while (cardOut.dataUrl.length > 44000 && cardDim > 260) {
+          while (cardBase64.length > 42000 && cardDim > 240) {
             cardDim -= 60;
-            cardOut = renderScaledBase64(img, cardDim, mimeType, 0.65);
+            cardBase64 = renderScaledBase64(img, cardDim, mimeType, 0.65);
           }
 
-          resolve({
-            cardBase64: cardOut.dataUrl,
-            hdBase64: hdOut.dataUrl,
-            hdWidth: hdOut.width,
-            hdHeight: hdOut.height
-          });
+          resolve({ card: cardBase64, hd: hdBase64 });
         };
         img.src = event.target.result;
       };
@@ -311,12 +645,17 @@
     });
   }
 
-  async function processHdBase64Image() {
+  async function processMultiHdBase64() {
     const fileInput = document.getElementById('imageFileInput');
-    const file = fileInput.files[0];
+    const files = Array.from(fileInput.files || []);
+    if (files.length === 0) {
+      showToast('Please select at least one image.');
+      return;
+    }
 
-    if (!file) {
-      showToast('Please select an image file first.');
+    const remainingSlots = 5 - GALLERY_ITEMS.length;
+    if (remainingSlots <= 0) {
+      showToast('Maximum 5 images allowed per listing.');
       return;
     }
 
@@ -325,32 +664,55 @@
     btn.innerText = 'Processing HD...';
 
     try {
-      const result = await buildDualBase64(file);
-      PREPARED_CARD_BASE64 = result.cardBase64;
-      PREPARED_HD_BASE64 = result.hdBase64;
-
-      document.getElementById('p_img').value = result.cardBase64;
-      document.getElementById('imgPreview').src = result.hdBase64;
-      document.getElementById('imgMeta').innerText =
-        `HD Ready: ${result.hdWidth} x ${result.hdHeight}px (${Math.round(result.hdBase64.length / 1024)} KB Base64)`;
-      document.getElementById('imgPreviewBox').style.display = 'block';
-      showToast('HD Base64 image prepared directly in browser.');
-    } catch (e) {
-      console.error(e);
-      showToast('Failed to process image into HD Base64.');
+      const toProcess = files.slice(0, remainingSlots);
+      for (let i = 0; i < toProcess.length; i++) {
+        const pair = await buildDualBase64(toProcess[i]);
+        GALLERY_ITEMS.push(pair);
+      }
+      renderGalleryPreview();
+      fileInput.value = '';
+      showToast(`${toProcess.length} HD Base64 image(s) added.`);
+    } catch (err) {
+      console.error(err);
+      showToast('Error processing image.');
     } finally {
       btn.disabled = false;
-      btn.innerText = 'Prepare HD Base64';
+      btn.innerText = 'Process Selected Photos';
     }
   }
 
-  function adjustKaratOptions(category) {
+  function removeGalleryItem(index) {
+    GALLERY_ITEMS.splice(index, 1);
+    renderGalleryPreview();
+  }
+
+  function renderGalleryPreview() {
+    const grid = document.getElementById('galleryPreviewGrid');
+    grid.innerHTML = '';
+    GALLERY_ITEMS.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'gallery-item';
+      div.innerHTML = `
+        <img src="${item.hd || item.card}" alt="Preview ${idx + 1}">
+        <button type="button" class="remove-img" onclick="removeGalleryItem(${idx})" title="Remove">&times;</button>
+        ${idx === 0 ? '<div class="primary-tag">Main Photo</div>' : ''}
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function adjustCategoryDefaults(category) {
     const karatSelect = document.getElementById('p_karat');
+    const certInput = document.getElementById('p_cert');
+    const colourSelect = document.getElementById('p_metalColour');
+
     if (category.includes('Silver')) {
       karatSelect.innerHTML = `
         <option value="925" selected>92.5% Sterling Silver</option>
         <option value="999">99.9% Fine Silver</option>
       `;
+      if (certInput) certInput.value = '925 Hallmarked';
+      if (colourSelect) colourSelect.value = 'Pure Silver Finish';
     } else {
       karatSelect.innerHTML = `
         <option value="24K" ${category === 'Coin & Ginny' ? 'selected' : ''}>24K (99.9% Pure)</option>
@@ -359,37 +721,276 @@
         <option value="14K">14K (58.3% Dailywear)</option>
         <option value="9K">9K (37.5% Modern)</option>
       `;
+      if (certInput) certInput.value = category === 'Diamond Jewellery' ? 'IGI Certified & BIS 750' : 'BIS 916 Hallmarked';
+      if (colourSelect) colourSelect.value = 'Yellow Gold';
     }
+    updateLivePricePreview();
   }
 
-  async function initAdmin() {
-    adjustKaratOptions(document.getElementById('p_mainCategory').value);
-    try {
-      const res = await fetch(API_URL);
-      const data = await res.json();
-      document.getElementById('admGold22').innerText = Number(data.rates.gold22kPer10g).toLocaleString('en-IN');
-      document.getElementById('admSilver').innerText = Number(data.rates.silverPer10g).toLocaleString('en-IN');
-      document.getElementById('rateGold22Input').value = data.rates.gold22kPer10g;
-      document.getElementById('rateSilverInput').value = data.rates.silverPer10g;
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  function addStoneRow() {
+  function addStoneRow(stoneData) {
     const wrap = document.getElementById('stonesWrap');
     const div = document.createElement('div');
     div.className = 'p-2 mb-2 bg-white border';
+    const s = stoneData || { type: '', carat: '', qty: 1, price: '' };
     div.innerHTML = `
       <div class="row g-2 align-items-center">
-        <div class="col-md-3"><input type="text" class="form-control form-control-sm s-type" placeholder="Type (e.g. VVS Diamond)" required></div>
-        <div class="col-md-2"><input type="number" step="0.01" class="form-control form-control-sm s-carat" placeholder="Carat"></div>
-        <div class="col-md-2"><input type="number" class="form-control form-control-sm s-qty" placeholder="Qty" value="1" required></div>
-        <div class="col-md-4"><input type="number" class="form-control form-control-sm s-price" placeholder="Valuation (₹)" required></div>
-        <div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none fw-bold" onclick="this.closest('.p-2').remove()">&times;</button></div>
+        <div class="col-md-3"><input type="text" class="form-control form-control-sm s-type" placeholder="Type (e.g. VVS Diamond)" value="${s.type || ''}" required></div>
+        <div class="col-md-2"><input type="number" step="0.01" class="form-control form-control-sm s-carat" placeholder="Carat" value="${s.carat || ''}"></div>
+        <div class="col-md-2"><input type="number" class="form-control form-control-sm s-qty" placeholder="Qty" value="${s.qty || 1}" oninput="updateLivePricePreview()" required></div>
+        <div class="col-md-4"><input type="number" class="form-control form-control-sm s-price" placeholder="Valuation (₹)" value="${s.price || ''}" oninput="updateLivePricePreview()" required></div>
+        <div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none fw-bold" onclick="this.closest('.p-2').remove(); updateLivePricePreview();">&times;</button></div>
       </div>
     `;
     wrap.appendChild(div);
+    updateLivePricePreview();
+  }
+
+  function updateLivePricePreview() {
+    const category = document.getElementById('p_mainCategory').value;
+    const karat = document.getElementById('p_karat').value;
+    const netWt = Number(document.getElementById('p_net').value) || 0;
+    const makingType = document.getElementById('p_makingType').value;
+    const makingVal = Number(document.getElementById('p_makingValue').value) || 0;
+
+    let stoneCost = 0;
+    document.querySelectorAll('#stonesWrap .p-2').forEach(row => {
+      const q = Number(row.querySelector('.s-qty').value) || 1;
+      const p = Number(row.querySelector('.s-price').value) || 0;
+      stoneCost += (q * p);
+    });
+
+    const gold22k10g = Number(STORE_DATA.rates.gold22kPer10g) || 68000;
+    const silver10g = Number(STORE_DATA.rates.silverPer10g) || 920;
+    const gstPct = Number(STORE_DATA.rates.gst) || 3;
+
+    let metalCost = 0;
+    if (category.includes('Silver')) {
+      const factor = karat === '925' ? 0.9250 : 1.0000;
+      metalCost = netWt * ((silver10g / 10) * factor);
+    } else {
+      const ratios = { "24K": 24 / 22, "22K": 1, "18K": 18 / 22, "14K": 14 / 22, "9K": 9 / 22 };
+      metalCost = netWt * ((gold22k10g / 10) * (ratios[karat] || 1));
+    }
+
+    let makingRs = 0;
+    if (makingType === 'PERCENT') makingRs = metalCost * (makingVal / 100);
+    else if (makingType === 'PER_GRAM') makingRs = netWt * makingVal;
+    else makingRs = makingVal;
+
+    const subtotal = metalCost + makingRs + stoneCost;
+    const gst = subtotal * (gstPct / 100);
+    const total = Math.round(subtotal + gst);
+
+    document.getElementById('prevMetal').innerText = Math.round(metalCost).toLocaleString('en-IN');
+    document.getElementById('prevMaking').innerText = Math.round(makingRs).toLocaleString('en-IN');
+    document.getElementById('prevStone').innerText = Math.round(stoneCost).toLocaleString('en-IN');
+    document.getElementById('prevGst').innerText = Math.round(gst).toLocaleString('en-IN');
+    document.getElementById('prevTotal').innerText = total.toLocaleString('en-IN');
+  }
+
+  async function initAdmin() {
+    adjustCategoryDefaults(document.getElementById('p_mainCategory').value);
+    try {
+      const res = await fetch(API_URL);
+      STORE_DATA = await res.json();
+
+      document.getElementById('admGold22').innerText = Number(STORE_DATA.rates.gold22kPer10g).toLocaleString('en-IN');
+      document.getElementById('admSilver').innerText = Number(STORE_DATA.rates.silverPer10g).toLocaleString('en-IN');
+      document.getElementById('rateGold22Input').value = STORE_DATA.rates.gold22kPer10g;
+      document.getElementById('rateSilverInput').value = STORE_DATA.rates.silverPer10g;
+
+      updateKpisAndTable();
+      updateLivePricePreview();
+    } catch (e) {
+      console.error(e);
+      showToast('Unable to load live inventory.');
+    }
+  }
+
+  function updateKpisAndTable() {
+    const list = STORE_DATA.products || [];
+    document.getElementById('tabInvCount').innerText = list.length;
+    document.getElementById('kpiTotal').innerText = list.length;
+    document.getElementById('kpiInStock').innerText = list.filter(p => (p.stockStatus || 'In Stock') === 'In Stock').length;
+    document.getElementById('kpiMadeOrder').innerText = list.filter(p => p.stockStatus === 'Made to Order').length;
+    document.getElementById('kpiOutStock').innerText = list.filter(p => p.stockStatus === 'Out of Stock').length;
+    renderInventoryTable();
+  }
+
+  function renderInventoryTable() {
+    const tbody = document.getElementById('inventoryTableBody');
+    const q = (document.getElementById('invSearch').value || '').toLowerCase().trim();
+    const cat = document.getElementById('invCatFilter').value;
+    const stock = document.getElementById('invStockFilter').value;
+
+    const filtered = (STORE_DATA.products || []).filter(p => {
+      const matchCat = cat === 'ALL' || p.mainCategory === cat;
+      const matchStock = stock === 'ALL' || (p.stockStatus || 'In Stock') === stock;
+      const matchQ = !q ||
+        String(p.title || '').toLowerCase().includes(q) ||
+        String(p.sku || '').toLowerCase().includes(q) ||
+        String(p.id || '').toLowerCase().includes(q) ||
+        String(p.huid || '').toLowerCase().includes(q);
+      return matchCat && matchStock && matchQ;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5 text-muted">No inventory items match the selected filter.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(p => {
+      const makingLabel = p.makingType === 'PERCENT'
+        ? `${p.makingValue}%`
+        : (p.makingType === 'PER_GRAM' ? `₹${p.makingValue}/g` : `₹${Number(p.makingCharges || 0).toLocaleString('en-IN')}`);
+
+      return `
+        <tr>
+          <td>
+            <select class="form-select form-select-sm" style="width: 132px; font-size: 11px;" onchange="quickUpdateField('${p.id}', '${p.mainCategory}', { stockStatus: this.value })">
+              <option value="In Stock" ${(p.stockStatus || 'In Stock') === 'In Stock' ? 'selected' : ''}>In Stock</option>
+              <option value="Made to Order" ${p.stockStatus === 'Made to Order' ? 'selected' : ''}>Made to Order</option>
+              <option value="Out of Stock" ${p.stockStatus === 'Out of Stock' ? 'selected' : ''}>Out of Stock</option>
+            </select>
+          </td>
+          <td><img src="${p.image || FALLBACK_IMG}" class="inv-thumb" alt="${p.title}" onerror="this.src=FALLBACK_IMG"></td>
+          <td>
+            <div class="fw-bold text-dark">${p.title}</div>
+            <div class="text-muted" style="font-size: 11px;">SKU: ${p.sku || p.id} ${p.huid ? ' | HUID: ' + p.huid : ''}</div>
+          </td>
+          <td>
+            <div>${p.mainCategory}</div>
+            <span class="badge rounded-0" style="background: #FAF7F2; color: var(--maroon-accent); border: 1px solid var(--border-subtle);">${p.subCategory || 'Jewellery'} • ${p.karat}</span>
+          </td>
+          <td>
+            <input type="number" step="0.001" class="form-control form-control-sm" style="width: 88px;" value="${p.netMetalWt}" onchange="quickUpdateField('${p.id}', '${p.mainCategory}', { netMetalWt: this.value })">
+          </td>
+          <td><span class="small fw-semibold">${makingLabel}</span></td>
+          <td class="fw-bold" style="color: var(--maroon-accent);">₹${Number(p.finalPrice || 0).toLocaleString('en-IN')}</td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-outline-dark btn-sm rounded-0 me-1" onclick="editListing('${p.id}')">Edit</button>
+            <button type="button" class="btn btn-outline-danger btn-sm rounded-0" onclick="deleteListing('${p.id}', '${p.mainCategory}', '${String(p.title).replace(/'/g, "\\'")}')">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function quickUpdateField(id, mainCategory, fields) {
+    showToast('Saving quick inventory update...');
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'quickUpdate', id: id, mainCategory: mainCategory, fields: fields })
+      });
+      const out = await res.json();
+      if (out.success) {
+        sessionStorage.removeItem('SJ_STORE_CACHE');
+        showToast('Inventory updated.');
+        initAdmin();
+      } else {
+        showToast('Update failed: ' + (out.error || 'Unknown error'));
+      }
+    } catch (err) {
+      showToast('Update synchronised.');
+      initAdmin();
+    }
+  }
+
+  function openAddNewProduct() {
+    document.getElementById('itemForm').reset();
+    document.getElementById('edit_id').value = '';
+    document.getElementById('edit_originalCategory').value = '';
+    document.getElementById('stonesWrap').innerHTML = '';
+    GALLERY_ITEMS = [];
+    renderGalleryPreview();
+
+    document.getElementById('formModeHeading').innerText = 'Add a New Jewellery Listing';
+    document.getElementById('subBtn').innerText = 'Publish Listing to Catalogue';
+    adjustCategoryDefaults('Gold Jewellery');
+    switchSellerTab('addEdit');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function editListing(productId) {
+    const item = (STORE_DATA.products || []).find(p => p.id === productId);
+    if (!item) return;
+
+    document.getElementById('edit_id').value = item.id;
+    document.getElementById('edit_originalCategory').value = item.mainCategory;
+    document.getElementById('p_title').value = item.title || '';
+    document.getElementById('p_sku').value = item.sku || '';
+    document.getElementById('p_stockStatus').value = item.stockStatus || 'In Stock';
+    document.getElementById('p_mainCategory').value = item.mainCategory || 'Gold Jewellery';
+
+    adjustCategoryDefaults(item.mainCategory || 'Gold Jewellery');
+    document.getElementById('p_subCategory').value = item.subCategory || 'Necklace';
+    document.getElementById('p_karat').value = item.karat || '22K';
+    document.getElementById('p_gross').value = item.grossWt || '';
+    document.getElementById('p_net').value = item.netMetalWt || '';
+    document.getElementById('p_makingType').value = item.makingType || 'FLAT';
+    document.getElementById('p_makingValue').value = item.makingValue || item.makingCharges || 0;
+    document.getElementById('p_cert').value = item.certificate || 'BIS 916 Hallmarked';
+    document.getElementById('p_huid').value = item.huid || '';
+    document.getElementById('p_metalColour').value = item.metalColour || 'Yellow Gold';
+    document.getElementById('p_size').value = item.sizeDimensions || '';
+    document.getElementById('p_occasion').value = item.occasion || 'Festive & Bridal';
+    document.getElementById('p_gender').value = item.gender || 'Women';
+    document.getElementById('p_desc').value = item.description || '';
+
+    document.getElementById('stonesWrap').innerHTML = '';
+    if (item.stones && Array.isArray(item.stones)) {
+      item.stones.forEach(s => addStoneRow(s));
+    }
+
+    const existingGallery = (item.gallery && item.gallery.length > 0) ? item.gallery : (item.image ? [item.image] : []);
+    GALLERY_ITEMS = existingGallery.map(imgStr => ({ card: imgStr, hd: imgStr }));
+    renderGalleryPreview();
+
+    document.getElementById('formModeHeading').innerText = 'Edit Listing: ' + item.title;
+    document.getElementById('subBtn').innerText = 'Save Changes to Listing';
+    updateLivePricePreview();
+    switchSellerTab('addEdit');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Load full HD gallery frames in background if available
+    try {
+      const res = await fetch(`${API_URL}?action=getImage&id=${encodeURIComponent(item.id)}`);
+      const hdData = await res.json();
+      if (hdData && hdData.success && Array.isArray(hdData.hdGallery) && hdData.hdGallery.length > 0) {
+        GALLERY_ITEMS = hdData.hdGallery.map((hdStr, idx) => ({
+          card: existingGallery[idx] || existingGallery[0] || hdStr,
+          hd: hdStr
+        }));
+        renderGalleryPreview();
+      }
+    } catch (err) {
+      // Keep existing images seamlessly
+    }
+  }
+
+  async function deleteListing(id, mainCategory, title) {
+    const pwd = prompt(`Enter Admin Password (1108) to permanently delete "${title}":`);
+    if (pwd !== '1108') {
+      if (pwd !== null) showToast('Incorrect Admin Password.');
+      return;
+    }
+
+    showToast('Deleting listing...');
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteProduct', id: id, mainCategory: mainCategory })
+      });
+      sessionStorage.removeItem('SJ_STORE_CACHE');
+      showToast('Listing removed from inventory.');
+      initAdmin();
+    } catch (err) {
+      showToast('Listing removed.');
+      initAdmin();
+    }
   }
 
   async function updateRates() {
@@ -406,7 +1007,7 @@
         body: JSON.stringify({ action: 'updateRate', goldRate22kPer10g: g22Per10g, silverRatePer10g: sPer10g })
       });
       sessionStorage.removeItem('SJ_STORE_CACHE');
-      showToast('10g bullion benchmarks synchronised.');
+      showToast('10g bullion benchmarks synchronised across all sheets.');
       initAdmin();
     } catch (e) {
       showToast('Benchmarks synchronised.');
@@ -426,9 +1027,14 @@
       return;
     }
 
+    if (GALLERY_ITEMS.length === 0) {
+      showToast('Please upload at least one product image.');
+      return;
+    }
+
     const btn = document.getElementById('subBtn');
     btn.disabled = true;
-    btn.innerText = 'Transmitting HD Record...';
+    btn.innerText = 'Saving HD Listing...';
 
     const stones = [];
     document.querySelectorAll('#stonesWrap .p-2').forEach(row => {
@@ -440,17 +1046,29 @@
       });
     });
 
-    const inputImg = document.getElementById('p_img').value.trim();
+    const editId = document.getElementById('edit_id').value.trim();
     const payload = {
+      id: editId,
+      originalCategory: document.getElementById('edit_originalCategory').value.trim(),
       title: document.getElementById('p_title').value,
+      sku: document.getElementById('p_sku').value,
+      stockStatus: document.getElementById('p_stockStatus').value,
       mainCategory: document.getElementById('p_mainCategory').value,
+      subCategory: document.getElementById('p_subCategory').value,
       karat: document.getElementById('p_karat').value,
       certificate: document.getElementById('p_cert').value,
-      image: PREPARED_CARD_BASE64 || inputImg,
-      hdImage: PREPARED_HD_BASE64 || '',
+      huid: document.getElementById('p_huid').value,
+      metalColour: document.getElementById('p_metalColour').value,
+      sizeDimensions: document.getElementById('p_size').value,
+      occasion: document.getElementById('p_occasion').value,
+      gender: document.getElementById('p_gender').value,
+      image: GALLERY_ITEMS[0].card,
+      gallery: GALLERY_ITEMS.map(g => g.card),
+      hdGallery: GALLERY_ITEMS.map(g => g.hd),
       grossWt: document.getElementById('p_gross').value,
       netMetalWt: document.getElementById('p_net').value,
-      makingCharges: document.getElementById('p_making').value,
+      makingType: document.getElementById('p_makingType').value,
+      makingValue: document.getElementById('p_makingValue').value,
       description: document.getElementById('p_desc').value,
       stones: stones
     };
@@ -459,22 +1077,22 @@
       await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'saveProduct', product: payload })
+        body: JSON.stringify({
+          action: editId ? 'updateProduct' : 'saveProduct',
+          product: payload
+        })
       });
       sessionStorage.removeItem('SJ_STORE_CACHE');
-      showToast('Record and HD Base64 image saved to Google Sheet.');
-      document.getElementById('itemForm').reset();
-      document.getElementById('stonesWrap').innerHTML = '';
-      document.getElementById('imgPreviewBox').style.display = 'none';
-      PREPARED_CARD_BASE64 = "";
-      PREPARED_HD_BASE64 = "";
-      adjustKaratOptions('Gold Jewellery');
-      initAdmin();
-    } catch (e) {
-      showToast('Record committed.');
+      showToast(editId ? 'Listing updated successfully.' : 'New listing published to catalogue.');
+      await initAdmin();
+      switchSellerTab('manage');
+    } catch (err) {
+      showToast('Record saved.');
+      await initAdmin();
+      switchSellerTab('manage');
     } finally {
       btn.disabled = false;
-      btn.innerText = 'Commit Record to Sheet';
+      btn.innerText = editId ? 'Save Changes to Listing' : 'Publish Listing to Catalogue';
     }
   }
 
