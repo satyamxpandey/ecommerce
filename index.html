@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>All Jewellery | Suman Jewellers</title>
+  <title>All Jewellery & Bullion | Suman Jewellers</title>
 
   <!-- Google Fonts & Bootstrap -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -440,7 +440,7 @@
   <header class="header-luxury py-3 px-4 reveal">
     <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-3" style="max-width: 1360px;">
       <div>
-        <h3 class="m-0 text-uppercase fw-bold header-title">All Jewellery</h3>
+        <h3 class="m-0 text-uppercase fw-bold header-title">All Jewellery &amp; Bullion</h3>
         <p class="m-0 text-muted small" style="letter-spacing: 0.05em;">Explore Suman Jewellers Collection</p>
       </div>
       <div class="d-flex gap-2 flex-wrap">
@@ -474,7 +474,7 @@
           <button class="nav-link" onclick="switchCategoryPage('Silver Artifacts', this)">Silver Articles</button>
         </li>
         <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Coin & Ginny', this)">Coins & Ginni</button>
+          <button class="nav-link" onclick="switchCategoryPage('Coins, Ginni & Bars', this)">Coins, Ginni &amp; Bars</button>
         </li>
       </ul>
     </div>
@@ -488,26 +488,39 @@
 
         <div class="col-lg-3 col-md-6">
           <label class="filter-label">Search Collection</label>
-          <input type="text" id="searchBox" class="form-control search-luxury" placeholder="Search name, SKU, weight, or stone..." onkeyup="applyAllFilters()">
+          <input type="text" id="searchBox" class="form-control search-luxury" placeholder="Search name, motif, SKU, or weight..." onkeyup="applyAllFilters()">
         </div>
 
         <div class="col-lg-2 col-md-3 col-6">
-          <label class="filter-label">Jewellery Type</label>
+          <label class="filter-label">Product / Bullion Type</label>
           <select id="subCatFilter" class="form-select select-luxury" onchange="applyAllFilters()">
             <option value="ALL">All Types</option>
-            <option value="Necklace">Necklace</option>
-            <option value="Choker">Choker</option>
-            <option value="Ring">Ring</option>
-            <option value="Earrings">Earrings</option>
-            <option value="Bangles">Bangles</option>
-            <option value="Bracelet">Bracelet</option>
-            <option value="Mangalsutra">Mangalsutra</option>
-            <option value="Chain">Chain</option>
-            <option value="Pendant">Pendant</option>
-            <option value="Nose Pin">Nose Pin</option>
-            <option value="Payal / Anklet">Payal / Anklet</option>
-            <option value="Coin / Bar">Coin / Bar</option>
-            <option value="Article / Idol">Article / Idol</option>
+            <optgroup label="Jewellery">
+              <option value="Necklace">Necklace</option>
+              <option value="Choker">Choker</option>
+              <option value="Ring">Ring</option>
+              <option value="Earrings">Earrings</option>
+              <option value="Bangles">Bangles</option>
+              <option value="Bracelet">Bracelet</option>
+              <option value="Mangalsutra">Mangalsutra</option>
+              <option value="Chain">Chain</option>
+              <option value="Pendant">Pendant</option>
+              <option value="Nose Pin">Nose Pin</option>
+              <option value="Payal / Anklet">Payal / Anklet</option>
+            </optgroup>
+            <optgroup label="Coins, Ginni &amp; Bars">
+              <option value="Gold Coin">Gold Coin</option>
+              <option value="Gold Ginni (Sovereign)">Gold Ginni (Sovereign)</option>
+              <option value="Gold Bar / Biscuit">Gold Bar / Biscuit</option>
+              <option value="Silver Coin">Silver Coin</option>
+              <option value="Silver Bar / Ingot">Silver Bar / Ingot</option>
+            </optgroup>
+            <optgroup label="Silver Articles">
+              <option value="Article / Idol">Article / Idol</option>
+              <option value="Pooja Thali & Diya">Pooja Thali &amp; Diya</option>
+              <option value="Silver Utensils">Silver Utensils</option>
+              <option value="Gift Frame / Bowl">Gift Frame / Bowl</option>
+            </optgroup>
           </select>
         </div>
 
@@ -515,11 +528,11 @@
           <label class="filter-label">Purity / Karat</label>
           <select id="karatFilter" class="form-select select-luxury" onchange="applyAllFilters()">
             <option value="ALL">All Purities</option>
-            <option value="24K">24K (99.9% Gold)</option>
-            <option value="22K">22K (91.6% Gold)</option>
-            <option value="18K">18K (75.0% Gold)</option>
-            <option value="14K">14K (58.3% Gold)</option>
-            <option value="9K">9K (37.5% Gold)</option>
+            <option value="24K">24K (999.9 Pure Gold)</option>
+            <option value="22K">22K (916 Hallmark)</option>
+            <option value="18K">18K (750 Gold)</option>
+            <option value="14K">14K (585 Gold)</option>
+            <option value="9K">9K (375 Gold)</option>
             <option value="925">925 Sterling Silver</option>
             <option value="999">999 Fine Silver</option>
           </select>
@@ -533,7 +546,7 @@
             <option value="25000-50000">₹25,000 – ₹50,000</option>
             <option value="50000-100000">₹50,000 – ₹1,00,000</option>
             <option value="100000-250000">₹1,00,000 – ₹2,50,000</option>
-            <option value="250000-99999999">₹2,50,000 & Above</option>
+            <option value="250000-99999999">₹2,50,000 &amp; Above</option>
           </select>
         </div>
 
@@ -633,7 +646,11 @@
     function calculateItemPrice(p) {
       if (!STORE_DATA || !STORE_DATA.rates) return Number(p.finalPrice || 0);
 
-      const isSilver = p.mainCategory && p.mainCategory.includes('Silver');
+      const cat = String(p.mainCategory || '');
+      const sub = String(p.subCategory || '');
+      const k = String(p.karat || '').toUpperCase().trim();
+      const isSilver = cat.includes('Silver') || sub.includes('Silver') || k === '925' || k === '999';
+
       const silver10g = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920);
       const gold22k10g = Number(STORE_DATA.rates.gold22kPer10g || STORE_DATA.rates.gold22k || 68000);
 
@@ -643,7 +660,7 @@
 
       let metalCost = 0;
       if (isSilver) {
-        const factor = (p.karat === '925') ? 0.9250 : 1.0000;
+        const factor = (k === '925') ? 0.9250 : 1.0000;
         metalCost = netWt * (silverPerGram * factor);
       } else {
         const ratioFrom22k = {
@@ -653,7 +670,7 @@
           "14K": 14 / 22,
           "9K":  9 / 22
         };
-        const factor = ratioFrom22k[p.karat] || 1.0;
+        const factor = ratioFrom22k[k] || 1.0;
         metalCost = netWt * (gold22kPerGram * factor);
       }
 
@@ -738,6 +755,7 @@
         const matchQuery = !q ||
           p.title.toLowerCase().includes(q) ||
           (p.sku && p.sku.toLowerCase().includes(q)) ||
+          (p.bullionMotif && p.bullionMotif.toLowerCase().includes(q)) ||
           (p.description && p.description.toLowerCase().includes(q)) ||
           (p.certificate && p.certificate.toLowerCase().includes(q));
         const matchKarat = karat === 'ALL' || String(p.karat).toUpperCase().includes(karat);
@@ -787,6 +805,12 @@
           stockBadge = `<span class="stock-ribbon stock-made">Made to Order</span>`;
         }
 
+        const isBullion = p.mainCategory === 'Coins, Ginni & Bars';
+        const subtitleDetail = isBullion
+          ? `${p.subCategory || 'Bullion'}${p.bullionMotif ? ' • ' + p.bullionMotif : ''}`
+          : `${p.subCategory || p.mainCategory}${p.metalColour ? ' • ' + p.metalColour : ''}`;
+        const purityLabel = p.fineness ? `${p.karat} (${p.fineness})` : p.karat;
+
         col.innerHTML = `
           <a href="product.html?id=${p.id}" class="card-product">
             <div class="card-img-wrapper">
@@ -796,12 +820,12 @@
             <div class="p-3 d-flex flex-column flex-grow-1">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="cert-badge">${p.certificate || 'BIS Hallmarked'}</span>
-                <span class="weight-text">${p.netMetalWt}g Net</span>
+                <span class="weight-text">${p.netMetalWt}g ${isBullion ? '' : 'Net'}</span>
               </div>
               <h6 class="product-title text-dark">${p.title}</h6>
-              <div class="subcat-line">${p.subCategory || p.mainCategory}${p.metalColour ? ' • ' + p.metalColour : ''}</div>
+              <div class="subcat-line">${subtitleDetail}</div>
               <div class="mt-auto d-flex justify-content-between align-items-baseline pt-2 border-top">
-                <span class="karat-badge">${p.karat}</span>
+                <span class="karat-badge">${purityLabel}</span>
                 <span class="price-tag">₹${Number(p.calculatedPrice).toLocaleString('en-IN')}</span>
               </div>
             </div>
