@@ -126,86 +126,116 @@
       font-family: var(--font-sans);
     }
 
-    /* Category Navigation */
-    .nav-luxury-container {
-      border-bottom: 1px solid var(--border);
+    /* Unified Single-Line Navigation & Filter Toolbar */
+    .unified-toolbar {
       background: var(--surface-cream);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.025);
     }
-    .nav-luxury .nav-link {
+    .toolbar-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar-flex::-webkit-scrollbar {
+      display: none;
+    }
+    .cat-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .cat-btn {
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      font-weight: 500;
-      padding: 16px 22px;
+      font-weight: 600;
+      padding: 9px 14px;
       border: none;
       border-bottom: 2px solid transparent;
       background: transparent;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
       white-space: nowrap;
       font-family: var(--font-sans);
     }
-    .nav-luxury .nav-link:hover {
+    .cat-btn:hover {
       color: var(--maroon);
     }
-    .nav-luxury .nav-link.active {
+    .cat-btn.active {
       color: var(--maroon);
       border-bottom: 2px solid var(--maroon);
       font-weight: 700;
     }
 
-    /* Clean Single-Row Multi-Filter Suite */
-    .filter-panel {
-      background: var(--surface-cream);
-      border: 1px solid var(--border);
-      padding: 20px 24px;
-      margin-bottom: 36px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    .controls-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
-    .filter-label {
-      font-family: var(--font-serif);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--maroon);
-      font-weight: 700;
-      margin-bottom: 6px;
-      display: block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .select-luxury, .search-luxury {
+    .search-inline {
       background: var(--bg-cream);
       border: 1px solid var(--border);
       border-radius: 0;
-      padding: 9px 12px;
-      font-size: 13px;
+      padding: 0 12px;
+      font-size: 12.5px;
       color: var(--text-black);
       font-weight: 500;
       font-family: var(--font-sans);
-      height: 42px;
+      height: 38px;
+      width: 220px;
+      transition: border-color 0.2s ease, width 0.25s ease;
     }
-    .select-luxury:focus, .search-luxury:focus {
+    .search-inline:focus {
+      outline: none;
       border-color: var(--maroon);
-      box-shadow: none;
       background: #FFF;
+      width: 260px;
     }
-    .btn-reset {
+    .select-inline {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      padding: 0 28px 0 10px;
+      font-size: 12px;
+      color: var(--text-black);
+      font-weight: 600;
+      font-family: var(--font-sans);
+      height: 38px;
+      max-width: 155px;
+      cursor: pointer;
+    }
+    .select-inline:focus {
+      outline: none;
+      border-color: var(--maroon);
+      background-color: #FFF;
+    }
+    .btn-reset-inline {
       background: transparent;
       border: 1px solid rgba(128, 0, 32, 0.3);
       color: var(--maroon);
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      font-weight: 600;
-      padding: 9px 16px;
+      font-weight: 700;
+      padding: 0 12px;
       border-radius: 0;
       transition: all 0.2s ease;
-      height: 42px;
+      height: 38px;
+      white-space: nowrap;
       font-family: var(--font-sans);
     }
-    .btn-reset:hover {
+    .btn-reset-inline:hover {
       background: var(--maroon);
       color: #FFF;
     }
@@ -458,98 +488,54 @@
     </div>
   </header>
 
-  <!-- Category Navigation -->
-  <div class="nav-luxury-container reveal">
+  <!-- Single-Line Unified Category Tabs + Search + Filters -->
+  <div class="unified-toolbar reveal">
     <div class="container-fluid px-4" style="max-width: 1360px;">
-      <ul class="nav nav-luxury flex-nowrap overflow-auto" id="categoryTabs">
-        <li class="nav-item">
-          <button class="nav-link active" onclick="switchCategoryPage('ALL', this)">All Pieces</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Gold Jewellery', this)">Gold Jewellery</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Diamond Jewellery', this)">Diamond Jewellery</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Silver Jewellery', this)">Silver Jewellery</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Silver Artifacts', this)">Silver Articles</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link" onclick="switchCategoryPage('Coins, Ginni & Bars', this)">Coins, Ginni &amp; Bars</button>
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <main class="container-fluid py-5 px-4" style="max-width: 1360px;">
-
-    <!-- Context-Aware Single-Line Filter Suite -->
-    <div class="filter-panel reveal">
-      <div class="row g-3 align-items-end">
-
-        <div class="col-lg-3 col-md-6">
-          <label class="filter-label">Search Collection</label>
-          <input type="text" id="searchBox" class="form-control search-luxury" placeholder="Search name, motif, SKU, or weight..." onkeyup="applyAllFilters()">
+      <div class="toolbar-flex">
+        <!-- Left: Category Tabs -->
+        <div class="cat-strip" id="categoryTabs">
+          <button class="cat-btn active" onclick="switchCategoryPage('ALL', this)">All Pieces</button>
+          <button class="cat-btn" onclick="switchCategoryPage('Gold Jewellery', this)">Gold</button>
+          <button class="cat-btn" onclick="switchCategoryPage('Diamond Jewellery', this)">Diamond</button>
+          <button class="cat-btn" onclick="switchCategoryPage('Silver Jewellery', this)">Silver</button>
+          <button class="cat-btn" onclick="switchCategoryPage('Silver Artifacts', this)">Articles</button>
+          <button class="cat-btn" onclick="switchCategoryPage('Coins, Ginni & Bars', this)">Coins &amp; Bars</button>
         </div>
 
-        <!-- Context-Aware Dynamic Filter: Shows Weight on ALL, and only relevant Sub-Types on specific tabs -->
-        <div class="col-lg-2 col-md-3 col-6" id="subCatCol" style="display: none;">
-          <label class="filter-label" id="subCatFilterLabel">Style</label>
-          <select id="subCatFilter" class="form-select select-luxury" onchange="applyAllFilters()">
-            <option value="ALL">All Styles</option>
+        <!-- Right: Search Bar + Compact Filters in the Same Single Line -->
+        <div class="controls-strip">
+          <input type="text" id="searchBox" class="search-inline" placeholder="Search name, SKU, weight..." onkeyup="applyAllFilters()">
+
+          <select id="subCatFilter" class="form-select select-inline" style="display: none;" onchange="applyAllFilters()"></select>
+
+          <select id="karatFilter" class="form-select select-inline" onchange="applyAllFilters()">
+            <option value="ALL">Purity: All</option>
           </select>
-        </div>
 
-        <div class="col-lg-2 col-md-3 col-6" id="weightCol">
-          <label class="filter-label">Metal Weight</label>
-          <select id="weightFilter" class="form-select select-luxury" onchange="applyAllFilters()">
-            <option value="ALL">All Weights</option>
-            <option value="0-5">Lightweight (0 – 5g)</option>
-            <option value="5-15">Classic (5g – 15g)</option>
-            <option value="15-30">Statement (15g – 30g)</option>
-            <option value="30-9999">Investment (30g+)</option>
-          </select>
-        </div>
-
-        <div class="col-lg-2 col-md-3 col-6">
-          <label class="filter-label">Purity / Karat</label>
-          <select id="karatFilter" class="form-select select-luxury" onchange="applyAllFilters()">
-            <option value="ALL">All Purities</option>
-          </select>
-        </div>
-
-        <div class="col-lg-2 col-md-4 col-6">
-          <label class="filter-label">Price Bracket</label>
-          <select id="priceFilter" class="form-select select-luxury" onchange="applyAllFilters()">
-            <option value="ALL">All Price Ranges</option>
+          <select id="priceFilter" class="form-select select-inline" onchange="applyAllFilters()">
+            <option value="ALL">Price: All</option>
             <option value="0-25000">Under ₹25,000</option>
-            <option value="25000-50000">₹25,000 – ₹50,000</option>
-            <option value="50000-100000">₹50,000 – ₹1,00,000</option>
-            <option value="100000-250000">₹1,00,000 – ₹2,50,000</option>
-            <option value="250000-99999999">₹2,50,000 &amp; Above</option>
+            <option value="25000-50000">₹25k – ₹50k</option>
+            <option value="50000-100000">₹50k – ₹1L</option>
+            <option value="100000-250000">₹1L – ₹2.5L</option>
+            <option value="250000-99999999">₹2.5L &amp; Above</option>
           </select>
-        </div>
 
-        <div class="col-lg-2 col-md-4 col-6">
-          <label class="filter-label">Sort Order</label>
-          <select id="sortFilter" class="form-select select-luxury" onchange="applyAllFilters()">
-            <option value="featured">Default (Curated)</option>
+          <select id="sortFilter" class="form-select select-inline" onchange="applyAllFilters()">
+            <option value="featured">Sort: Curated</option>
             <option value="price-asc">Price: Low to High</option>
             <option value="price-desc">Price: High to Low</option>
             <option value="weight-asc">Weight: Low to High</option>
             <option value="weight-desc">Weight: High to Low</option>
           </select>
-        </div>
 
-        <div class="col-lg-1 col-md-4 col-12 text-end">
-          <button class="btn btn-reset w-100" onclick="resetAllFilters()" title="Reset Filters">Reset</button>
+          <button class="btn btn-reset-inline" onclick="resetAllFilters()" title="Reset Filters">Reset</button>
         </div>
-
       </div>
     </div>
+  </div>
+
+  <main class="container-fluid py-4 px-4" style="max-width: 1360px;">
 
     <!-- Active Item Count -->
     <div class="d-flex justify-content-between align-items-center mb-4 text-muted small reveal" style="font-family: var(--font-sans);">
@@ -627,67 +613,62 @@
       'ALL': {
         showSubCat: false,
         purities: [
-          { val: '24K', label: '24K (999.9 Pure Gold)' },
-          { val: '22K', label: '22K (916 Hallmark)' },
-          { val: '18K', label: '18K (750 Gold)' },
-          { val: '14K', label: '14K (585 Gold)' },
-          { val: '9K',  label: '9K (375 Gold)' },
-          { val: '925', label: '925 Sterling Silver' },
-          { val: '999', label: '999 Fine Silver' }
+          { val: '24K', label: '24K Pure Gold' },
+          { val: '22K', label: '22K Hallmark' },
+          { val: '18K', label: '18K Gold' },
+          { val: '14K', label: '14K Gold' },
+          { val: '9K',  label: '9K Gold' },
+          { val: '925', label: '925 Silver' },
+          { val: '999', label: '999 Silver' }
         ]
       },
       'Gold Jewellery': {
         showSubCat: true,
-        subLabel: 'Jewellery Style',
-        allSubLabel: 'All Styles',
+        allSubLabel: 'Style: All',
         subOptions: ['Necklace', 'Choker', 'Ring', 'Earrings', 'Bangles', 'Bracelet', 'Mangalsutra', 'Chain', 'Pendant', 'Nose Pin'],
         purities: [
-          { val: '22K', label: '22K (916 Hallmark)' },
-          { val: '18K', label: '18K (750 Gold)' },
-          { val: '14K', label: '14K (585 Gold)' },
-          { val: '9K',  label: '9K (375 Gold)' }
+          { val: '22K', label: '22K Hallmark' },
+          { val: '18K', label: '18K Gold' },
+          { val: '14K', label: '14K Gold' },
+          { val: '9K',  label: '9K Gold' }
         ]
       },
       'Diamond Jewellery': {
         showSubCat: true,
-        subLabel: 'Jewellery Style',
-        allSubLabel: 'All Styles',
+        allSubLabel: 'Style: All',
         subOptions: ['Necklace', 'Choker', 'Ring', 'Earrings', 'Bangles', 'Bracelet', 'Mangalsutra', 'Pendant', 'Nose Pin'],
         purities: [
-          { val: '18K', label: '18K (750 Gold)' },
-          { val: '14K', label: '14K (585 Gold)' },
-          { val: '9K',  label: '9K (375 Gold)' }
+          { val: '18K', label: '18K Gold' },
+          { val: '14K', label: '14K Gold' },
+          { val: '9K',  label: '9K Gold' }
         ]
       },
       'Silver Jewellery': {
         showSubCat: true,
-        subLabel: 'Silver Style',
-        allSubLabel: 'All Styles',
+        allSubLabel: 'Style: All',
         subOptions: ['Payal / Anklet', 'Ring', 'Bracelet', 'Chain', 'Earrings', 'Pendant', 'Bangles'],
         purities: [
-          { val: '925', label: '925 Sterling Silver' },
-          { val: '999', label: '999 Fine Silver' }
+          { val: '925', label: '925 Silver' },
+          { val: '999', label: '999 Silver' }
         ]
       },
       'Silver Artifacts': {
         showSubCat: true,
-        subLabel: 'Article Type',
-        allSubLabel: 'All Articles',
+        allSubLabel: 'Article: All',
         subOptions: ['Article / Idol', 'Pooja Thali & Diya', 'Silver Utensils', 'Gift Frame / Bowl'],
         purities: [
-          { val: '999', label: '999 Fine Silver' },
-          { val: '925', label: '925 Sterling Silver' }
+          { val: '999', label: '999 Silver' },
+          { val: '925', label: '925 Silver' }
         ]
       },
       'Coins, Ginni & Bars': {
         showSubCat: true,
-        subLabel: 'Bullion Type',
-        allSubLabel: 'All Bullion',
+        allSubLabel: 'Bullion: All',
         subOptions: ['Gold Coin', 'Gold Ginni (Sovereign)', 'Gold Bar / Biscuit', 'Silver Coin', 'Silver Bar / Ingot'],
         purities: [
-          { val: '24K', label: '24K (999.9 Pure Gold)' },
-          { val: '22K', label: '22K (916 Ginni)' },
-          { val: '999', label: '999 Fine Silver' }
+          { val: '24K', label: '24K Pure Gold' },
+          { val: '22K', label: '22K Ginni' },
+          { val: '999', label: '999 Silver' }
         ]
       }
     };
@@ -697,25 +678,19 @@
 
     function syncContextualFilters(cat) {
       const cfg = FILTER_CONFIG[cat] || FILTER_CONFIG['ALL'];
-      const subCol = document.getElementById('subCatCol');
-      const weightCol = document.getElementById('weightCol');
       const subSelect = document.getElementById('subCatFilter');
       const karatSelect = document.getElementById('karatFilter');
 
       if (cfg.showSubCat) {
-        subCol.style.display = 'block';
-        weightCol.style.display = 'none';
-        document.getElementById('weightFilter').value = 'ALL';
-        document.getElementById('subCatFilterLabel').innerText = cfg.subLabel;
+        subSelect.style.display = 'inline-block';
         subSelect.innerHTML = `<option value="ALL">${cfg.allSubLabel}</option>` +
           cfg.subOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('');
       } else {
-        subCol.style.display = 'none';
-        weightCol.style.display = 'block';
+        subSelect.style.display = 'none';
         subSelect.value = 'ALL';
       }
 
-      karatSelect.innerHTML = `<option value="ALL">All Purities</option>` +
+      karatSelect.innerHTML = `<option value="ALL">Purity: All</option>` +
         cfg.purities.map(p => `<option value="${p.val}">${p.label}</option>`).join('');
     }
 
@@ -800,7 +775,7 @@
 
     function switchCategoryPage(cat, tabEl) {
       ACTIVE_CATEGORY = cat;
-      document.querySelectorAll('#categoryTabs .nav-link').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('#categoryTabs .cat-btn').forEach(tab => tab.classList.remove('active'));
       if (tabEl) tabEl.classList.add('active');
       syncContextualFilters(cat);
       applyAllFilters();
@@ -809,7 +784,6 @@
     function resetAllFilters() {
       document.getElementById('searchBox').value = '';
       document.getElementById('subCatFilter').value = 'ALL';
-      document.getElementById('weightFilter').value = 'ALL';
       document.getElementById('karatFilter').value = 'ALL';
       document.getElementById('priceFilter').value = 'ALL';
       document.getElementById('sortFilter').value = 'featured';
@@ -821,7 +795,6 @@
 
       const q = document.getElementById('searchBox').value.toLowerCase().trim();
       const subCat = document.getElementById('subCatFilter').value;
-      const weightRange = document.getElementById('weightFilter').value;
       const karat = document.getElementById('karatFilter').value;
       const priceRange = document.getElementById('priceFilter').value;
       const sortOrder = document.getElementById('sortFilter').value;
@@ -845,13 +818,7 @@
           matchPrice = p.calculatedPrice >= minP && p.calculatedPrice <= maxP;
         }
 
-        let matchWeight = true;
-        if (weightRange !== 'ALL') {
-          const [minW, maxW] = weightRange.split('-').map(Number);
-          matchWeight = Number(p.netMetalWt) >= minW && Number(p.netMetalWt) <= maxW;
-        }
-
-        return matchCat && matchSubCat && matchQuery && matchKarat && matchPrice && matchWeight;
+        return matchCat && matchSubCat && matchQuery && matchKarat && matchPrice;
       });
 
       if (sortOrder === 'price-asc') {
