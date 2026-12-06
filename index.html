@@ -511,7 +511,7 @@
         <div class="controls-strip">
           <input type="text" id="searchBox" class="search-inline" placeholder="Search name, SKU, weight..." onkeyup="applyAllFilters()">
 
-          <select id="subCatFilter" class="form-select select-inline" style="display: none;" onchange="applyAllFilters()"></select>
+          <select id="subCatFilter" class="form-select select-inline" style="display: none;" onchange="applyAllFilters()"><option value="ALL" selected>Style: All</option></select>
 
           <select id="karatFilter" class="form-select select-inline" onchange="applyAllFilters()">
             <option value="ALL">Purity: All</option>
@@ -692,6 +692,7 @@
           cfg.subOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('');
       } else {
         subSelect.style.display = 'none';
+        subSelect.innerHTML = '<option value="ALL" selected>Style: All</option>';
         subSelect.value = 'ALL';
       }
 
@@ -808,7 +809,7 @@
         return { ...p, calculatedPrice: calculateItemPrice(p) };
       }).filter(p => {
         const matchCat = ACTIVE_CATEGORY === 'ALL' || p.mainCategory === ACTIVE_CATEGORY;
-        const matchSubCat = subCat === 'ALL' || (p.subCategory && p.subCategory === subCat);
+        const matchSubCat = !subCat || subCat === 'ALL' || (p.subCategory && p.subCategory === subCat);
         const matchQuery = !q ||
           p.title.toLowerCase().includes(q) ||
           (p.sku && p.sku.toLowerCase().includes(q)) ||
