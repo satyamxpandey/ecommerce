@@ -111,11 +111,36 @@
 
     .product-img-stage {
       width: 100%;
-      height: 540px;
+      height: 520px;
       object-fit: cover;
       background: #EDE7DE;
       border: 1px solid var(--border);
       box-shadow: 0 15px 40px rgba(0,0,0,0.06);
+    }
+
+    .thumb-strip {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .thumb-btn {
+      width: 72px;
+      height: 72px;
+      padding: 0;
+      border: 2px solid transparent;
+      background: #EDE7DE;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .thumb-btn.active {
+      border-color: var(--maroon);
+    }
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .detail-card {
@@ -123,6 +148,28 @@
       border: 1px solid var(--border);
       padding: 36px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 18px;
+      background: #FAF8F5;
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      font-size: 12px;
+    }
+    .spec-item span {
+      color: var(--text-muted);
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .spec-item strong {
+      color: var(--text-black);
+      font-weight: 600;
     }
 
     .btn-karat {
@@ -359,37 +406,40 @@
 
     let STORE_DATA = null;
     let ITEM = null;
-    let HD_IMAGE_SRC = null;
+    let GALLERY_SRCS = [];
+    let ACTIVE_IMG_INDEX = 0;
     let HD_FETCH_STARTED = false;
 
-    async function fetchHdBase64(productId) {
+    function selectGalleryImage(idx) {
+      ACTIVE_IMG_INDEX = idx;
+      const mainImg = document.getElementById('productHdImage');
+      if (mainImg && GALLERY_SRCS[idx]) {
+        mainImg.src = GALLERY_SRCS[idx];
+      }
+      document.querySelectorAll('.thumb-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+    }
+
+    async function fetchHdBase64Gallery(productId) {
       if (HD_FETCH_STARTED || !productId) return;
       HD_FETCH_STARTED = true;
-
-      const cacheKey = 'SJ_HD_IMG_' + productId;
-      const cachedHd = sessionStorage.getItem(cacheKey);
-      if (cachedHd) {
-        HD_IMAGE_SRC = cachedHd;
-        const imgEl = document.getElementById('productHdImage');
-        if (imgEl) imgEl.src = cachedHd;
-        return;
-      }
 
       try {
         const res = await fetch(`${API_URL}?action=getImage&id=${encodeURIComponent(productId)}`);
         const data = await res.json();
-        if (data && data.success && data.hdImage) {
-          HD_IMAGE_SRC = data.hdImage;
-          try {
-            sessionStorage.setItem(cacheKey, data.hdImage);
-          } catch (quotaErr) {
-            // Safe fallback if sessionStorage is full
+        if (data && data.success && Array.isArray(data.hdGallery) && data.hdGallery.length > 0) {
+          GALLERY_SRCS = data.hdGallery;
+          const mainImg = document.getElementById('productHdImage');
+          if (mainImg && GALLERY_SRCS[ACTIVE_IMG_INDEX]) {
+            mainImg.src = GALLERY_SRCS[ACTIVE_IMG_INDEX];
           }
-          const imgEl = document.getElementById('productHdImage');
-          if (imgEl) imgEl.src = data.hdImage;
+          document.querySelectorAll('.thumb-btn img').forEach((imgEl, i) => {
+            if (GALLERY_SRCS[i]) imgEl.src = GALLERY_SRCS[i];
+          });
         }
       } catch (err) {
-        // Retain standard Base64 image seamlessly on network issue
+        // Retain standard Base64 images seamlessly
       }
     }
 
@@ -406,8 +456,15 @@
         `;
         return;
       }
+
+      if (GALLERY_SRCS.length === 0) {
+        GALLERY_SRCS = (ITEM.gallery && ITEM.gallery.length > 0)
+          ? [...ITEM.gallery]
+          : [ITEM.image || FALLBACK_IMG];
+      }
+
       renderProductStage(ITEM.karat);
-      fetchHdBase64(ITEM.id);
+      fetchHdBase64Gallery(ITEM.id);
     }
 
     async function loadProduct() {
@@ -442,12 +499,13 @@
     function calculatePrice(selectedKarat) {
       let metalCost = 0;
       const isSilver = ITEM.mainCategory.includes('Silver');
+      const netWt = Number(ITEM.netMetalWt || 0);
 
       if (isSilver) {
         const factor = (selectedKarat === '925') ? 0.9250 : 1.0000;
         const silver10g = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920);
         const silverPerGram = silver10g > 1000 ? (silver10g / 10) : silver10g;
-        metalCost = ITEM.netMetalWt * (silverPerGram * factor);
+        metalCost = netWt * (silverPerGram * factor);
       } else {
         const ratioFrom22k = {
           "24K": 24 / 22,
@@ -459,15 +517,22 @@
         const factor = ratioFrom22k[selectedKarat] || 1.0;
         const gold22k10g = Number(STORE_DATA.rates.gold22kPer10g || STORE_DATA.rates.gold22k || 68000);
         const gold22kPerGram = gold22k10g > 10000 ? (gold22k10g / 10) : gold22k10g;
-        metalCost = ITEM.netMetalWt * (gold22kPerGram * factor);
+        metalCost = netWt * (gold22kPerGram * factor);
       }
 
-      const subtotal = metalCost + Number(ITEM.makingCharges || 0) + Number(ITEM.stoneCost || 0);
+      const mType = String(ITEM.makingType || 'FLAT').toUpperCase();
+      const mVal = Number(ITEM.makingValue !== undefined ? ITEM.makingValue : (ITEM.makingCharges || 0));
+      let resolvedMaking = 0;
+      if (mType === 'PERCENT') resolvedMaking = metalCost * (mVal / 100);
+      else if (mType === 'PER_GRAM') resolvedMaking = netWt * mVal;
+      else resolvedMaking = mVal;
+
+      const subtotal = metalCost + resolvedMaking + Number(ITEM.stoneCost || 0);
       const gstRate = Number(STORE_DATA.rates.gst || 3);
       const gst = subtotal * (gstRate / 100);
       return {
         metalCost: Math.round(metalCost),
-        makingCharges: Number(ITEM.makingCharges || 0),
+        makingCharges: Math.round(resolvedMaking),
         stoneCost: Number(ITEM.stoneCost || 0),
         subtotal: Math.round(subtotal),
         gst: Math.round(gst),
@@ -478,7 +543,7 @@
     function renderProductStage(selectedKarat) {
       const calc = calculatePrice(selectedKarat);
       const isSilver = ITEM.mainCategory.includes('Silver');
-      const waMsg = encodeURIComponent(`Enquiry for bespoke piece: "${ITEM.title}" (${selectedKarat} Purity) at dynamic benchmark valuation of ₹${calc.finalPrice.toLocaleString('en-IN')}.`);
+      const waMsg = encodeURIComponent(`Enquiry for bespoke piece: "${ITEM.title}" (SKU: ${ITEM.sku || ITEM.id}, ${selectedKarat} Purity) at dynamic benchmark valuation of ₹${calc.finalPrice.toLocaleString('en-IN')}.`);
       const waLink = `https://wa.me/${WHATSAPP_PHONE}?text=${waMsg}`;
 
       let stoneRows = '';
@@ -492,7 +557,17 @@
       }
 
       const karatOptions = isSilver ? ['925', '999'] : ['9K', '14K', '18K', '22K', '24K'];
-      const displayImg = HD_IMAGE_SRC || ITEM.image || FALLBACK_IMG;
+      const displayImg = GALLERY_SRCS[ACTIVE_IMG_INDEX] || ITEM.image || FALLBACK_IMG;
+
+      const thumbsHtml = GALLERY_SRCS.length > 1
+        ? `<div class="thumb-strip">
+            ${GALLERY_SRCS.map((src, idx) => `
+              <button type="button" class="thumb-btn ${idx === ACTIVE_IMG_INDEX ? 'active' : ''}" onclick="selectGalleryImage(${idx})">
+                <img src="${src}" alt="Angle ${idx + 1}" onerror="this.src=FALLBACK_IMG">
+              </button>
+            `).join('')}
+          </div>`
+        : '';
 
       document.getElementById('mainStage').innerHTML = `
         <div class="mb-4 reveal">
@@ -504,17 +579,28 @@
         <div class="row g-5">
           <div class="col-lg-6 reveal">
             <img id="productHdImage" src="${displayImg}" class="product-img-stage" alt="${ITEM.title}" onerror="this.src=FALLBACK_IMG" loading="eager">
+            ${thumbsHtml}
           </div>
 
           <div class="col-lg-6 reveal">
             <div class="detail-card">
-              <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <span class="text-uppercase small fw-bold" style="color: var(--maroon); letter-spacing: 0.1em;">${ITEM.certificate || 'BIS Hallmarked'}</span>
-                <span class="text-muted small">${ITEM.mainCategory}</span>
+                <span class="text-muted small">SKU: ${ITEM.sku || ITEM.id} &bull; ${ITEM.stockStatus || 'In Stock'}</span>
               </div>
 
-              <h2 class="brand-font mb-3">${ITEM.title}</h2>
+              <h2 class="brand-font mb-2">${ITEM.title}</h2>
               <p class="text-muted small mb-4" style="line-height: 1.7;">${ITEM.description || 'Mastercrafted precious piece finished with authentic purity hallmarks.'}</p>
+
+              <!-- Specifications Grid -->
+              <div class="spec-grid">
+                <div class="spec-item"><span>Category</span><strong>${ITEM.mainCategory} (${ITEM.subCategory || 'Jewellery'})</strong></div>
+                <div class="spec-item"><span>Gross / Net Weight</span><strong>${ITEM.grossWt || ITEM.netMetalWt}g / ${ITEM.netMetalWt}g</strong></div>
+                <div class="spec-item"><span>Metal Colour</span><strong>${ITEM.metalColour || 'Yellow Gold'}</strong></div>
+                <div class="spec-item"><span>HUID / Hallmark</span><strong>${ITEM.huid || ITEM.certificate || 'BIS 916'}</strong></div>
+                ${ITEM.sizeDimensions ? `<div class="spec-item"><span>Size / Dimensions</span><strong>${ITEM.sizeDimensions}</strong></div>` : ''}
+                <div class="spec-item"><span>Occasion / Ideal For</span><strong>${ITEM.occasion || 'Festive & Bridal'} (${ITEM.gender || 'Women'})</strong></div>
+              </div>
 
               <label class="form-label small text-muted text-uppercase fw-bold mb-2" style="letter-spacing: 0.1em;">Select Purity Grade</label>
               <div class="d-flex gap-2 mb-4 flex-wrap">
