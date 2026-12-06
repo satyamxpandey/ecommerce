@@ -242,6 +242,26 @@
     .card-product:hover .card-img-wrapper img {
       transform: scale(1.06);
     }
+    .stock-ribbon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--font-serif);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      font-weight: 700;
+      z-index: 2;
+    }
+    .stock-made {
+      background: #111111;
+      color: #D4AF37;
+    }
+    .stock-out {
+      background: rgba(128, 0, 32, 0.92);
+      color: #FFFFFF;
+    }
 
     /* Typography for Product Info */
     .cert-badge {
@@ -266,11 +286,16 @@
       font-weight: 700;
       color: var(--text-black);
       line-height: 1.4;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+    .subcat-line {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
     }
     .karat-badge {
       font-family: var(--font-serif);
@@ -463,7 +488,27 @@
 
         <div class="col-lg-3 col-md-6">
           <label class="filter-label">Search Collection</label>
-          <input type="text" id="searchBox" class="form-control search-luxury" placeholder="Search by name, weight, or stone..." onkeyup="applyAllFilters()">
+          <input type="text" id="searchBox" class="form-control search-luxury" placeholder="Search name, SKU, weight, or stone..." onkeyup="applyAllFilters()">
+        </div>
+
+        <div class="col-lg-2 col-md-3 col-6">
+          <label class="filter-label">Jewellery Type</label>
+          <select id="subCatFilter" class="form-select select-luxury" onchange="applyAllFilters()">
+            <option value="ALL">All Types</option>
+            <option value="Necklace">Necklace</option>
+            <option value="Choker">Choker</option>
+            <option value="Ring">Ring</option>
+            <option value="Earrings">Earrings</option>
+            <option value="Bangles">Bangles</option>
+            <option value="Bracelet">Bracelet</option>
+            <option value="Mangalsutra">Mangalsutra</option>
+            <option value="Chain">Chain</option>
+            <option value="Pendant">Pendant</option>
+            <option value="Nose Pin">Nose Pin</option>
+            <option value="Payal / Anklet">Payal / Anklet</option>
+            <option value="Coin / Bar">Coin / Bar</option>
+            <option value="Article / Idol">Article / Idol</option>
+          </select>
         </div>
 
         <div class="col-lg-2 col-md-3 col-6">
@@ -480,7 +525,7 @@
           </select>
         </div>
 
-        <div class="col-lg-2 col-md-3 col-6">
+        <div class="col-lg-2 col-md-4 col-6">
           <label class="filter-label">Price Bracket</label>
           <select id="priceFilter" class="form-select select-luxury" onchange="applyAllFilters()">
             <option value="ALL">All Price Ranges</option>
@@ -489,17 +534,6 @@
             <option value="50000-100000">₹50,000 – ₹1,00,000</option>
             <option value="100000-250000">₹1,00,000 – ₹2,50,000</option>
             <option value="250000-99999999">₹2,50,000 & Above</option>
-          </select>
-        </div>
-
-        <div class="col-lg-2 col-md-4 col-6">
-          <label class="filter-label">Metal Weight</label>
-          <select id="weightFilter" class="form-select select-luxury" onchange="applyAllFilters()">
-            <option value="ALL">All Weights</option>
-            <option value="0-5">Lightweight (0 – 5g)</option>
-            <option value="5-15">Classic (5g – 15g)</option>
-            <option value="15-30">Statement (15g – 30g)</option>
-            <option value="30-9999">Investment (30g+)</option>
           </select>
         </div>
 
@@ -605,11 +639,12 @@
 
       const silverPerGram = silver10g > 1000 ? (silver10g / 10) : silver10g;
       const gold22kPerGram = gold22k10g > 10000 ? (gold22k10g / 10) : gold22k10g;
+      const netWt = Number(p.netMetalWt || 0);
 
       let metalCost = 0;
       if (isSilver) {
         const factor = (p.karat === '925') ? 0.9250 : 1.0000;
-        metalCost = Number(p.netMetalWt || 0) * (silverPerGram * factor);
+        metalCost = netWt * (silverPerGram * factor);
       } else {
         const ratioFrom22k = {
           "24K": 24 / 22,
@@ -619,10 +654,17 @@
           "9K":  9 / 22
         };
         const factor = ratioFrom22k[p.karat] || 1.0;
-        metalCost = Number(p.netMetalWt || 0) * (gold22kPerGram * factor);
+        metalCost = netWt * (gold22kPerGram * factor);
       }
 
-      const subtotal = metalCost + Number(p.makingCharges || 0) + Number(p.stoneCost || 0);
+      const mType = String(p.makingType || 'FLAT').toUpperCase();
+      const mVal = Number(p.makingValue !== undefined ? p.makingValue : (p.makingCharges || 0));
+      let resolvedMaking = 0;
+      if (mType === 'PERCENT') resolvedMaking = metalCost * (mVal / 100);
+      else if (mType === 'PER_GRAM') resolvedMaking = netWt * mVal;
+      else resolvedMaking = mVal;
+
+      const subtotal = metalCost + resolvedMaking + Number(p.stoneCost || 0);
       const gst = subtotal * (Number(STORE_DATA.rates.gst || 3) / 100);
       return Math.round(subtotal + gst);
     }
@@ -672,9 +714,9 @@
 
     function resetAllFilters() {
       document.getElementById('searchBox').value = '';
+      document.getElementById('subCatFilter').value = 'ALL';
       document.getElementById('karatFilter').value = 'ALL';
       document.getElementById('priceFilter').value = 'ALL';
-      document.getElementById('weightFilter').value = 'ALL';
       document.getElementById('sortFilter').value = 'featured';
       applyAllFilters();
     }
@@ -683,16 +725,21 @@
       if (!STORE_DATA || !STORE_DATA.products) return;
 
       const q = document.getElementById('searchBox').value.toLowerCase().trim();
+      const subCat = document.getElementById('subCatFilter').value;
       const karat = document.getElementById('karatFilter').value;
       const priceRange = document.getElementById('priceFilter').value;
-      const weightRange = document.getElementById('weightFilter').value;
       const sortOrder = document.getElementById('sortFilter').value;
 
       let filtered = STORE_DATA.products.map(p => {
         return { ...p, calculatedPrice: calculateItemPrice(p) };
       }).filter(p => {
         const matchCat = ACTIVE_CATEGORY === 'ALL' || p.mainCategory === ACTIVE_CATEGORY;
-        const matchQuery = !q || p.title.toLowerCase().includes(q) || (p.description && p.description.toLowerCase().includes(q)) || (p.certificate && p.certificate.toLowerCase().includes(q));
+        const matchSubCat = subCat === 'ALL' || (p.subCategory && p.subCategory === subCat);
+        const matchQuery = !q ||
+          p.title.toLowerCase().includes(q) ||
+          (p.sku && p.sku.toLowerCase().includes(q)) ||
+          (p.description && p.description.toLowerCase().includes(q)) ||
+          (p.certificate && p.certificate.toLowerCase().includes(q));
         const matchKarat = karat === 'ALL' || String(p.karat).toUpperCase().includes(karat);
 
         let matchPrice = true;
@@ -701,13 +748,7 @@
           matchPrice = p.calculatedPrice >= minP && p.calculatedPrice <= maxP;
         }
 
-        let matchWeight = true;
-        if (weightRange !== 'ALL') {
-          const [minW, maxW] = weightRange.split('-').map(Number);
-          matchWeight = Number(p.netMetalWt) >= minW && Number(p.netMetalWt) <= maxW;
-        }
-
-        return matchCat && matchQuery && matchKarat && matchPrice && matchWeight;
+        return matchCat && matchSubCat && matchQuery && matchKarat && matchPrice;
       });
 
       if (sortOrder === 'price-asc') {
@@ -739,10 +780,17 @@
         col.style.animationDelay = `${(idx % 4) * 0.05}s`;
 
         const imgSrc = p.image || FALLBACK_IMG;
+        let stockBadge = '';
+        if (p.stockStatus === 'Out of Stock') {
+          stockBadge = `<span class="stock-ribbon stock-out">Sold Out</span>`;
+        } else if (p.stockStatus === 'Made to Order') {
+          stockBadge = `<span class="stock-ribbon stock-made">Made to Order</span>`;
+        }
 
         col.innerHTML = `
           <a href="product.html?id=${p.id}" class="card-product">
             <div class="card-img-wrapper">
+              ${stockBadge}
               <img src="${imgSrc}" alt="${p.title}" onerror="this.src=FALLBACK_IMG" loading="lazy"/>
             </div>
             <div class="p-3 d-flex flex-column flex-grow-1">
@@ -751,6 +799,7 @@
                 <span class="weight-text">${p.netMetalWt}g Net</span>
               </div>
               <h6 class="product-title text-dark">${p.title}</h6>
+              <div class="subcat-line">${p.subCategory || p.mainCategory}${p.metalColour ? ' • ' + p.metalColour : ''}</div>
               <div class="mt-auto d-flex justify-content-between align-items-baseline pt-2 border-top">
                 <span class="karat-badge">${p.karat}</span>
                 <span class="price-tag">₹${Number(p.calculatedPrice).toLocaleString('en-IN')}</span>
