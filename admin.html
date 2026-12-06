@@ -17,6 +17,8 @@
       --primary-black: #121212;
       --maroon-accent: #6B1D2F;
       --maroon-hover: #4E1220;
+      --dark-reddish-brown: #3B0D14;
+      --gold: #D4AF37;
       --border-subtle: #E8E2D9;
       --font-serif: 'Playfair Display', Georgia, serif;
       --font-sans: 'Montserrat', sans-serif;
@@ -26,15 +28,18 @@
       font-family: var(--font-sans);
       color: var(--primary-black);
       font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
 
     /* Full-Screen Login Gate */
     .login-gate {
-      min-height: 100vh;
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 40px 24px;
       background: var(--bg-cream);
     }
     .login-card {
@@ -127,6 +132,32 @@
     .btn-maroon:hover {
       background: var(--maroon-hover);
       color: #FFF;
+    }
+    .karat-check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #FAF7F2;
+      border: 1px solid var(--border-subtle);
+    }
+    .karat-pill-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .karat-pill-toggle input[type="checkbox"] {
+      accent-color: var(--maroon-accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
     }
     .kpi-box {
       background: #FFFFFF;
@@ -241,6 +272,42 @@
       display: none;
       max-width: 380px;
     }
+
+    /* Dark Reddish Brown Luxury Footer */
+    footer {
+      margin-top: auto;
+      background: var(--dark-reddish-brown);
+      color: #F7EFE6;
+      border-top: 2px solid var(--gold);
+      padding: 28px 0;
+    }
+    .footer-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #FFFFFF;
+    }
+    .footer-links a {
+      color: rgba(247, 239, 230, 0.82);
+      text-decoration: none;
+      font-size: 12px;
+      margin-left: 18px;
+      transition: color 0.2s ease;
+    }
+    .footer-links a:hover {
+      color: var(--gold);
+    }
   </style>
 </head>
 <body>
@@ -270,7 +337,7 @@
   </div>
 </div>
 
-<!-- SCREEN 2: SELLER CENTRAL PORTAL (Hidden until authenticated) -->
+<!-- SCREEN 2: SELLER CENTRAL PORTAL -->
 <div id="sellerDashboard" style="display: none;">
 
   <!-- Top Header -->
@@ -281,7 +348,7 @@
         <small class="text-muted text-uppercase" style="letter-spacing: 0.08em;">Catalogue, Live Bullion Rates &amp; Inventory Control</small>
       </div>
       <div class="d-flex gap-2 align-items-center flex-wrap">
-        <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: var(--maroon-accent);">Gold 22K (10g): ₹<span id="admGold22">...</span></span>
+        <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: var(--maroon-accent);">Gold 22KT (10g): ₹<span id="admGold22">...</span></span>
         <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: #333;">Silver (10g): ₹<span id="admSilver">...</span></span>
         <a href="index.html" target="_blank" class="btn btn-outline-dark btn-sm rounded-0 text-uppercase" style="font-size: 11px; letter-spacing: 0.06em;">View Storefront</a>
         <button type="button" class="btn btn-outline-danger btn-sm rounded-0 text-uppercase" style="font-size: 11px; letter-spacing: 0.06em;" onclick="logoutAdmin()">Logout</button>
@@ -382,10 +449,10 @@
                 <th>Status</th>
                 <th>Image</th>
                 <th>SKU / Product Details</th>
-                <th>Category &amp; Purity</th>
+                <th>Category &amp; Available Purities</th>
                 <th>Net Wt (g)</th>
                 <th>Making / Minting</th>
-                <th>Live Price (Incl. GST)</th>
+                <th>Base Price (Incl. GST)</th>
                 <th class="text-end">Actions</th>
               </tr>
             </thead>
@@ -408,18 +475,18 @@
         <input type="hidden" id="edit_id" value="">
         <input type="hidden" id="edit_originalCategory" value="">
 
-        <!-- Section 1: Vital Identity -->
+        <!-- Section 1: Vital Identity & Purity Availability -->
         <div class="card-admin">
-          <h6 class="section-heading">1. Product Identity &amp; Classification</h6>
+          <h6 class="section-heading">1. Product Identity &amp; Available Purity Options</h6>
 
           <div id="bullionModeBanner" class="mode-banner" style="display: none;">
-            <strong>Bullion Listing Mode Active:</strong> Dedicated fields for Gold Coins, 22K Ginni (Sovereign), Gold Bars / Biscuits, and Silver Coins / Bars are enabled below. Jewellery-only fields (gemstones, gender, ring size) are hidden automatically.
+            <strong>Bullion Listing Mode Active:</strong> 24KT (999.9) is reserved exclusively for Coins and Bars, and 22KT (916) for Traditional Ginni. Jewellery-only fields are hidden automatically.
           </div>
 
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label">Product Title *</label>
-              <input type="text" id="p_title" class="form-control" placeholder="e.g. Royal Nakshi Temple Choker / 24K 10g Lakshmi Gold Coin" required>
+              <input type="text" id="p_title" class="form-control" placeholder="e.g. Royal Nakshi Temple Choker / 24KT 10g Lakshmi Gold Coin" required>
             </div>
             <div class="col-md-3">
               <label class="form-label">SKU / Design Code</label>
@@ -449,21 +516,28 @@
               <select id="p_subCategory" class="form-select" onchange="onSubCategoryChange(this.value)"></select>
             </div>
             <div class="col-md-3">
-              <label class="form-label">Metal Purity / Karat *</label>
-              <select id="p_karat" class="form-select" onchange="onKaratChange(this.value)"></select>
+              <label class="form-label">Default Display Purity *</label>
+              <select id="p_karat" class="form-select" onchange="onDefaultKaratChange(this.value)"></select>
             </div>
             <div class="col-md-3">
-              <label class="form-label">Fineness / Millesimal *</label>
+              <label class="form-label">BIS Fineness / Millesimal *</label>
               <select id="p_fineness" class="form-select">
-                <option value="916">916 (91.6% Hallmark)</option>
-                <option value="999.9">999.9 (24K Ultra Pure)</option>
-                <option value="999">999 (99.9% Pure)</option>
+                <option value="916">916 (22KT BIS Hallmark)</option>
+                <option value="750">750 (18KT BIS Hallmark)</option>
+                <option value="585">585 (14KT BIS Hallmark)</option>
+                <option value="375">375 (9KT BIS Hallmark)</option>
+                <option value="999.9">999.9 (24KT Bullion Only)</option>
+                <option value="999">999 (99.9% Fine Silver / Bullion)</option>
                 <option value="995">995 (99.5% Standard Bar)</option>
-                <option value="750">750 (18K Gold)</option>
-                <option value="585">585 (14K Gold)</option>
-                <option value="375">375 (9K Gold)</option>
                 <option value="925">925 (Sterling Silver)</option>
               </select>
+            </div>
+
+            <!-- Multi-Karat Customer Availability Selector (Jewellery Only) -->
+            <div class="col-12" id="multiKaratSelectorWrap">
+              <label class="form-label">Customer-Selectable Purities on Product Page * (Tick all KT options you offer for this design)</label>
+              <div class="karat-check-group" id="availableKaratsBox"></div>
+              <small class="text-muted d-block mt-1">Note: 24KT is never used for wearable jewellery in India. Only the purities ticked above will appear on the customer product page.</small>
             </div>
           </div>
         </div>
@@ -471,7 +545,7 @@
         <!-- Section 2: Multi-Angle HD Images (Direct Base64) -->
         <div class="card-admin">
           <h6 class="section-heading">2. High-Resolution HD Product Images (Direct Base64 — Up to 5 Photos)</h6>
-          <p class="text-muted small mb-2">Select one or multiple photos (front motif, reverse side, tamper-proof pack). Images are converted directly to HD Base64 in your browser and stored inside Google Sheets without any third-party service.</p>
+          <p class="text-muted small mb-2">Select one or multiple photos (front motif, reverse side, hallmark close-up). Images are converted directly to HD Base64 in your browser and stored inside Google Sheets without any third-party service.</p>
           <div class="input-group mb-2">
             <input type="file" id="imageFileInput" class="form-control" accept="image/*" multiple onchange="processMultiHdBase64()">
             <button class="btn btn-outline-dark rounded-0" type="button" id="uploadImgBtn" onclick="processMultiHdBase64()">Process Selected Photos</button>
@@ -520,7 +594,7 @@
               Metal: <strong>₹<span id="prevMetal">0</span></strong> &nbsp;|&nbsp;
               <span id="prevMakingTitle">Making</span>: <strong>₹<span id="prevMaking">0</span></strong> &nbsp;|&nbsp;
               <span id="prevStoneSpan">Stones: <strong>₹<span id="prevStone">0</span></strong> &nbsp;|&nbsp;</span>
-              GST: <strong>₹<span id="prevGst">0</span></strong>
+              GST (3%): <strong>₹<span id="prevGst">0</span></strong>
             </div>
             <div style="font-family: var(--font-serif); font-size: 18px; color: var(--maroon-accent); font-weight: 700;">
               Estimated Final Price: ₹<span id="prevTotal">0</span>
@@ -587,7 +661,7 @@
 
             <!-- Jewellery-Only Fields -->
             <div class="col-md-4 jewellery-only">
-              <label class="form-label">Size / Length / Dimensions</label>
+              <label class="form-label">Indian Size / Length / Dimensions</label>
               <input type="text" id="p_size" class="form-control" placeholder="e.g. Ring Size 14 / Bangle 2.6 / 18 Inches">
             </div>
             <div class="col-md-4 jewellery-only">
@@ -626,11 +700,11 @@
     <div id="viewRates" style="display: none;">
       <div class="card-admin" style="max-width: 720px;">
         <h5 style="font-family: var(--font-serif); color: var(--maroon-accent);" class="mb-2">Master Metal Benchmarks (Per 10 Grams)</h5>
-        <p class="text-muted small mb-4">Enter today's 10-gram rate. The pricing engine automatically recalculates 24K, 22K, 18K, 14K, 9K, and Silver prices across every category sheet.</p>
+        <p class="text-muted small mb-4">Enter today's 10-gram rate. The pricing engine automatically recalculates 24KT (for Coins &amp; Bars), 22KT, 18KT, 14KT, 9KT, and Silver prices across every category sheet.</p>
 
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label">Gold 22K Rate (₹ / 10g)</label>
+            <label class="form-label">Gold 22KT Rate (₹ / 10g)</label>
             <input type="number" id="rateGold22Input" class="form-control" placeholder="e.g. 68000">
           </div>
           <div class="col-md-6">
@@ -644,7 +718,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN SECURITY (Change Database Password Directly) -->
+    <!-- TAB 4: ADMIN SECURITY -->
     <div id="viewSecurity" style="display: none;">
       <div class="card-admin" style="max-width: 600px;">
         <h5 style="font-family: var(--font-serif); color: var(--maroon-accent);" class="mb-2">Admin Password Management</h5>
@@ -671,6 +745,21 @@
   </div>
 </div>
 
+<!-- Dark Reddish Brown Luxury Footer -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <span class="footer-brand">SUMAN JEWELLERS</span>
+      <span class="ms-2 small" style="color: rgba(247, 239, 230, 0.72);">BIS Hallmarked Gold, Certified Diamonds &amp; Bullion Since 1996</span>
+    </div>
+    <div class="footer-links">
+      <a href="index.html" target="_blank">Storefront</a>
+      <a href="https://www.sumanjewellers.co.in/collection" target="_blank">Main Website</a>
+      <a href="https://wa.me/917840000934" target="_blank">Concierge Support</a>
+    </div>
+  </div>
+</footer>
+
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbz5uc_CI0_NhdStVcFhtvDJ7PORoGu7qzlx_JL44S1G4tQmvxpo9tPRicv9a_rNrqT5/exec";
   const AUTH_SESSION_KEY = "SJ_ADMIN_SESSION_PWD";
@@ -689,6 +778,11 @@
     'Gold Coin', 'Gold Ginni (Sovereign)', 'Gold Bar / Biscuit', 'Silver Coin', 'Silver Bar / Ingot'
   ];
 
+  // Indian standard wearable purities (24KT is strictly excluded from wearable jewellery)
+  const GOLD_JEWELLERY_KARATS = ['22KT', '18KT', '14KT', '9KT'];
+  const DIAMOND_JEWELLERY_KARATS = ['18KT', '14KT', '9KT'];
+  const SILVER_PURITIES = ['925', '999'];
+
   let ADMIN_TOKEN = "";
   let STORE_DATA = { rates: { gold22kPer10g: 68000, silverPer10g: 920, gst: 3 }, products: [] };
   let GALLERY_ITEMS = [];
@@ -702,6 +796,16 @@
     toastTimer = setTimeout(() => {
       toast.style.display = 'none';
     }, 3600);
+  }
+
+  function normalisePurity(val) {
+    const s = String(val || '').toUpperCase().trim();
+    if (s === '24K') return '24KT';
+    if (s === '22K') return '22KT';
+    if (s === '18K') return '18KT';
+    if (s === '14K') return '14KT';
+    if (s === '9K') return '9KT';
+    return s;
   }
 
   /* ---------- Database-Backed Admin Login & Session ---------- */
@@ -802,7 +906,7 @@
     }
   }
 
-  /* ---------- Navigation & UI Controls ---------- */
+  /* ---------- Navigation & Multi-Karat Selection ---------- */
 
   function switchSellerTab(tab) {
     document.getElementById('viewManage').style.display = tab === 'manage' ? 'block' : 'none';
@@ -814,6 +918,36 @@
     document.getElementById('tabAddBtn').classList.toggle('active', tab === 'addEdit');
     document.getElementById('tabRatesBtn').classList.toggle('active', tab === 'rates');
     document.getElementById('tabSecurityBtn').classList.toggle('active', tab === 'security');
+  }
+
+  function renderAvailableKaratCheckboxes(optionsList, selectedList, defaultKarat) {
+    const box = document.getElementById('availableKaratsBox');
+    const selectedSet = new Set((selectedList || [defaultKarat]).map(normalisePurity));
+    if (defaultKarat) selectedSet.add(normalisePurity(defaultKarat));
+
+    box.innerHTML = optionsList.map(k => {
+      const norm = normalisePurity(k);
+      const isDefault = norm === normalisePurity(defaultKarat);
+      const isChecked = selectedSet.has(norm);
+      return `
+        <label class="karat-pill-toggle">
+          <input type="checkbox" class="avail-karat-cb" value="${norm}" ${isChecked ? 'checked' : ''} ${isDefault ? 'disabled' : ''}>
+          <span>${norm}${isDefault ? ' (Default)' : ''}</span>
+        </label>
+      `;
+    }).join('');
+  }
+
+  function getSelectedAvailableKarats() {
+    const defaultK = normalisePurity(document.getElementById('p_karat').value);
+    const chosen = [];
+    document.querySelectorAll('.avail-karat-cb:checked').forEach(cb => {
+      chosen.push(normalisePurity(cb.value));
+    });
+    if (defaultK && chosen.indexOf(defaultK) === -1) {
+      chosen.unshift(defaultK);
+    }
+    return chosen;
   }
 
   function supportsWebP() {
@@ -941,6 +1075,7 @@
 
   function toggleBullionUI(isBullion) {
     document.getElementById('bullionModeBanner').style.display = isBullion ? 'block' : 'none';
+    document.getElementById('multiKaratSelectorWrap').style.display = isBullion ? 'none' : 'block';
     document.getElementById('subCatLabel').innerText = isBullion ? 'Bullion Type *' : 'Jewellery Type (Sub-Category) *';
     document.getElementById('weightSectionHeading').innerText = isBullion
       ? '3. Bullion Weight, Minting Charges & Live Valuation'
@@ -982,16 +1117,17 @@
 
     if (category.includes('Silver')) {
       karatSelect.innerHTML = `
-        <option value="925" selected>92.5% Sterling Silver</option>
-        <option value="999">99.9% Fine Silver</option>
+        <option value="925" selected>925 Sterling Silver (92.5%)</option>
+        <option value="999">999 Fine Silver (99.9%)</option>
       `;
       finenessSelect.value = '925';
       certInput.value = '925 Hallmarked';
       colourSelect.value = 'Pure Silver Finish';
+      renderAvailableKaratCheckboxes(SILVER_PURITIES, ['925'], '925');
     } else if (isBullion) {
       karatSelect.innerHTML = `
-        <option value="24K" selected>24K Pure Gold (Coin / Bar)</option>
-        <option value="22K">22K Gold (Traditional Ginni)</option>
+        <option value="24KT" selected>24KT Pure Gold (Coin / Bar)</option>
+        <option value="22KT">22KT Gold (Traditional Ginni)</option>
         <option value="999">999 Fine Silver (Coin / Bar)</option>
       `;
       finenessSelect.value = '999.9';
@@ -999,17 +1135,27 @@
       colourSelect.value = 'Yellow Gold';
       document.getElementById('p_bullionMotif').value = 'Goddess Lakshmi';
       document.getElementById('p_bullionShape').value = 'Round Minted Coin';
+    } else if (category === 'Diamond Jewellery') {
+      karatSelect.innerHTML = `
+        <option value="18KT" selected>18KT (75.0% BIS 750)</option>
+        <option value="14KT">14KT (58.5% BIS 585)</option>
+        <option value="9KT">9KT (37.5% BIS 375)</option>
+      `;
+      finenessSelect.value = '750';
+      certInput.value = 'IGI Certified & BIS 750';
+      colourSelect.value = 'Yellow Gold';
+      renderAvailableKaratCheckboxes(DIAMOND_JEWELLERY_KARATS, ['18KT'], '18KT');
     } else {
       karatSelect.innerHTML = `
-        <option value="24K">24K (99.9% Pure)</option>
-        <option value="22K" ${category === 'Gold Jewellery' ? 'selected' : ''}>22K (91.6% Hallmark)</option>
-        <option value="18K" ${category === 'Diamond Jewellery' ? 'selected' : ''}>18K (75.0% Standard)</option>
-        <option value="14K">14K (58.3% Dailywear)</option>
-        <option value="9K">9K (37.5% Modern)</option>
+        <option value="22KT" selected>22KT (91.6% BIS 916)</option>
+        <option value="18KT">18KT (75.0% BIS 750)</option>
+        <option value="14KT">14KT (58.5% BIS 585)</option>
+        <option value="9KT">9KT (37.5% BIS 375)</option>
       `;
-      finenessSelect.value = category === 'Diamond Jewellery' ? '750' : '916';
-      certInput.value = category === 'Diamond Jewellery' ? 'IGI Certified & BIS 750' : 'BIS 916 Hallmarked';
+      finenessSelect.value = '916';
+      certInput.value = 'BIS 916 Hallmarked';
       colourSelect.value = 'Yellow Gold';
+      renderAvailableKaratCheckboxes(GOLD_JEWELLERY_KARATS, ['22KT'], '22KT');
     }
 
     updateLivePricePreview();
@@ -1027,7 +1173,7 @@
     const motifSelect = document.getElementById('p_bullionMotif');
 
     if (subCat.includes('Ginni')) {
-      karatSelect.value = '22K';
+      karatSelect.value = '22KT';
       finenessSelect.value = '916';
       colourSelect.value = 'Yellow Gold';
       certInput.value = 'BIS 916 Hallmarked Ginni';
@@ -1040,17 +1186,17 @@
       certInput.value = 'Assay Certified 999 Silver';
       shapeSelect.value = subCat.includes('Bar') ? 'Rectangular Minted Bar / Biscuit' : 'Round Minted Coin';
     } else if (subCat.includes('Bar')) {
-      karatSelect.value = '24K';
+      karatSelect.value = '24KT';
       finenessSelect.value = '999.9';
       colourSelect.value = 'Yellow Gold';
-      certInput.value = 'Assay Certified 24K (999.9)';
+      certInput.value = 'Assay Certified 24KT (999.9)';
       shapeSelect.value = 'Rectangular Minted Bar / Biscuit';
       motifSelect.value = 'Plain Investment Bar';
     } else {
-      karatSelect.value = '24K';
+      karatSelect.value = '24KT';
       finenessSelect.value = '999.9';
       colourSelect.value = 'Yellow Gold';
-      certInput.value = 'Assay Certified 24K (999.9)';
+      certInput.value = 'Assay Certified 24KT (999.9)';
       shapeSelect.value = 'Round Minted Coin';
       motifSelect.value = 'Goddess Lakshmi';
     }
@@ -1058,15 +1204,27 @@
     updateLivePricePreview();
   }
 
-  function onKaratChange(karat) {
+  function onDefaultKaratChange(karat) {
+    const k = normalisePurity(karat);
+    const category = document.getElementById('p_mainCategory').value;
     const finenessSelect = document.getElementById('p_fineness');
-    if (karat === '24K') finenessSelect.value = '999.9';
-    else if (karat === '22K') finenessSelect.value = '916';
-    else if (karat === '18K') finenessSelect.value = '750';
-    else if (karat === '14K') finenessSelect.value = '585';
-    else if (karat === '9K') finenessSelect.value = '375';
-    else if (karat === '925') finenessSelect.value = '925';
-    else if (karat === '999') finenessSelect.value = '999';
+
+    if (k === '24KT') finenessSelect.value = '999.9';
+    else if (k === '22KT') finenessSelect.value = '916';
+    else if (k === '18KT') finenessSelect.value = '750';
+    else if (k === '14KT') finenessSelect.value = '585';
+    else if (k === '9KT') finenessSelect.value = '375';
+    else if (k === '925') finenessSelect.value = '925';
+    else if (k === '999') finenessSelect.value = '999';
+
+    if (category !== 'Coins, Ginni & Bars') {
+      const currentChecked = getSelectedAvailableKarats();
+      const pool = category.includes('Silver')
+        ? SILVER_PURITIES
+        : (category === 'Diamond Jewellery' ? DIAMOND_JEWELLERY_KARATS : GOLD_JEWELLERY_KARATS);
+      renderAvailableKaratCheckboxes(pool, currentChecked, k);
+    }
+
     updateLivePricePreview();
   }
 
@@ -1091,7 +1249,7 @@
   function updateLivePricePreview() {
     const category = document.getElementById('p_mainCategory').value;
     const subCat = document.getElementById('p_subCategory').value;
-    const karat = document.getElementById('p_karat').value;
+    const karat = normalisePurity(document.getElementById('p_karat').value);
     const netWt = Number(document.getElementById('p_net').value) || 0;
     const makingType = document.getElementById('p_makingType').value;
     const makingVal = Number(document.getElementById('p_makingValue').value) || 0;
@@ -1116,7 +1274,7 @@
       const factor = karat === '925' ? 0.9250 : 1.0000;
       metalCost = netWt * ((silver10g / 10) * factor);
     } else {
-      const ratios = { "24K": 24 / 22, "22K": 1, "18K": 18 / 22, "14K": 14 / 22, "9K": 9 / 22 };
+      const ratios = { "24KT": 24 / 22, "22KT": 1, "18KT": 18 / 22, "14KT": 14 / 22, "9KT": 9 / 22 };
       metalCost = netWt * ((gold22k10g / 10) * (ratios[karat] || 1));
     }
 
@@ -1192,7 +1350,9 @@
         ? `${p.makingValue}%`
         : (p.makingType === 'PER_GRAM' ? `₹${p.makingValue}/g` : `₹${Number(p.makingCharges || 0).toLocaleString('en-IN')}`);
 
-      const finenessTag = p.fineness ? ` (${p.fineness})` : '';
+      const availList = (p.availableKarats && p.availableKarats.length > 0)
+        ? p.availableKarats.join(', ')
+        : normalisePurity(p.karat);
 
       return `
         <tr>
@@ -1209,8 +1369,8 @@
             <div class="text-muted" style="font-size: 11px;">SKU: ${p.sku || p.id} ${p.huid ? ' | HUID: ' + p.huid : ''}</div>
           </td>
           <td>
-            <div>${p.mainCategory}</div>
-            <span class="badge rounded-0" style="background: #FAF7F2; color: var(--maroon-accent); border: 1px solid var(--border-subtle);">${p.subCategory || 'Jewellery'} • ${p.karat}${finenessTag}</span>
+            <div>${p.mainCategory} (${p.subCategory || 'Jewellery'})</div>
+            <span class="badge rounded-0" style="background: #FAF7F2; color: var(--maroon-accent); border: 1px solid var(--border-subtle);">Available: ${availList}</span>
           </td>
           <td>
             <input type="number" step="0.001" class="form-control form-control-sm" style="width: 88px;" value="${p.netMetalWt}" onchange="quickUpdateField('${p.id}', '${p.mainCategory}', { netMetalWt: this.value })">
@@ -1273,16 +1433,33 @@
     const item = (STORE_DATA.products || []).find(p => p.id === productId);
     if (!item) return;
 
+    const cat = item.mainCategory || 'Gold Jewellery';
+    const isBullion = cat === 'Coins, Ginni & Bars';
+
     document.getElementById('edit_id').value = item.id;
-    document.getElementById('edit_originalCategory').value = item.mainCategory;
+    document.getElementById('edit_originalCategory').value = cat;
     document.getElementById('p_title').value = item.title || '';
     document.getElementById('p_sku').value = item.sku || '';
     document.getElementById('p_stockStatus').value = item.stockStatus || 'In Stock';
-    document.getElementById('p_mainCategory').value = item.mainCategory || 'Gold Jewellery';
+    document.getElementById('p_mainCategory').value = cat;
 
-    adjustCategoryDefaults(item.mainCategory || 'Gold Jewellery');
+    adjustCategoryDefaults(cat);
     document.getElementById('p_subCategory').value = item.subCategory || 'Necklace';
-    document.getElementById('p_karat').value = item.karat || '22K';
+
+    let cleanDefaultK = normalisePurity(item.karat || '22KT');
+    if (!isBullion && cleanDefaultK === '24KT') cleanDefaultK = '22KT';
+    document.getElementById('p_karat').value = cleanDefaultK;
+
+    if (!isBullion) {
+      const pool = cat.includes('Silver')
+        ? SILVER_PURITIES
+        : (cat === 'Diamond Jewellery' ? DIAMOND_JEWELLERY_KARATS : GOLD_JEWELLERY_KARATS);
+      const savedAvail = (item.availableKarats && item.availableKarats.length > 0)
+        ? item.availableKarats.map(normalisePurity)
+        : [cleanDefaultK];
+      renderAvailableKaratCheckboxes(pool, savedAvail, cleanDefaultK);
+    }
+
     if (item.fineness) document.getElementById('p_fineness').value = item.fineness;
 
     document.getElementById('p_gross').value = item.grossWt || item.netMetalWt || '';
@@ -1407,6 +1584,9 @@
     const netWt = Number(document.getElementById('p_net').value) || 0;
     const grossWt = isBullion ? netWt : (Number(document.getElementById('p_gross').value) || netWt);
 
+    const defaultKarat = normalisePurity(document.getElementById('p_karat').value);
+    const availableKarats = isBullion ? [defaultKarat] : getSelectedAvailableKarats();
+
     const btn = document.getElementById('subBtn');
     btn.disabled = true;
     btn.innerText = 'Saving HD Listing...';
@@ -1432,7 +1612,8 @@
       stockStatus: document.getElementById('p_stockStatus').value,
       mainCategory: mainCategory,
       subCategory: document.getElementById('p_subCategory').value,
-      karat: document.getElementById('p_karat').value,
+      karat: defaultKarat,
+      availableKarats: availableKarats,
       fineness: document.getElementById('p_fineness').value,
       certificate: document.getElementById('p_cert').value,
       huid: document.getElementById('p_huid').value,
