@@ -27,6 +27,34 @@
       color: var(--primary-black);
       font-size: 13px;
     }
+
+    /* Full-Screen Login Gate */
+    .login-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-cream);
+    }
+    .login-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--maroon-accent);
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+    }
+    .login-brand {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--primary-black);
+      margin-bottom: 4px;
+    }
+
     .top-bar {
       background: #FFFFFF;
       border-bottom: 1px solid var(--border-subtle);
@@ -42,7 +70,7 @@
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 14px 22px;
+      padding: 14px 20px;
       border: none;
       border-bottom: 3px solid transparent;
       background: transparent;
@@ -219,382 +247,433 @@
 
 <div id="statusToast" class="status-toast"></div>
 
-<!-- Top Header -->
-<div class="top-bar">
-  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2" style="max-width: 1260px;">
-    <div>
-      <h4 style="font-family: var(--font-serif);" class="m-0 fw-bold">Suman Jewellers — Seller Central</h4>
-      <small class="text-muted text-uppercase" style="letter-spacing: 0.08em;">Catalogue, Live Bullion Rates & Inventory Control</small>
+<!-- SCREEN 1: ADMIN LOGIN GATE -->
+<div id="loginGate" class="login-gate">
+  <div class="login-card">
+    <div class="text-center mb-4">
+      <div class="login-brand">SUMAN JEWELLERS</div>
+      <div class="text-muted text-uppercase" style="font-size: 11px; letter-spacing: 0.12em;">Seller Central Admin Access</div>
     </div>
-    <div class="d-flex gap-2 align-items-center flex-wrap">
-      <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: var(--maroon-accent);">Gold 22K (10g): ₹<span id="admGold22">...</span></span>
-      <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: #333;">Silver (10g): ₹<span id="admSilver">...</span></span>
-      <a href="index.html" target="_blank" class="btn btn-outline-dark btn-sm rounded-0 text-uppercase" style="font-size: 11px; letter-spacing: 0.06em;">View Storefront</a>
+
+    <form id="loginForm" onsubmit="handleAdminLogin(event)">
+      <div class="mb-3">
+        <label class="form-label">Admin Access Password</label>
+        <input type="password" id="loginPasswordInput" class="form-control" placeholder="Enter your admin password" autocomplete="current-password" required>
+      </div>
+      <div id="loginErrorMsg" class="text-danger small mb-3" style="display: none;"></div>
+      <button type="submit" id="loginSubmitBtn" class="btn btn-maroon w-100">Unlock Seller Central</button>
+    </form>
+
+    <div class="text-center mt-4 pt-3 border-top">
+      <a href="index.html" class="text-muted text-decoration-none small text-uppercase" style="letter-spacing: 0.08em;">&larr; Back to Storefront</a>
     </div>
   </div>
 </div>
 
-<!-- Seller Central Navigation Tabs -->
-<div class="nav-seller mb-4">
-  <div class="container" style="max-width: 1260px;">
-    <ul class="nav">
-      <li class="nav-item">
-        <button class="nav-link active" id="tabManageBtn" onclick="switchSellerTab('manage')">Manage Inventory (<span id="tabInvCount">0</span>)</button>
-      </li>
-      <li class="nav-item">
-        <button class="nav-link" id="tabAddBtn" onclick="openAddNewProduct()">+ Add New Product</button>
-      </li>
-      <li class="nav-item">
-        <button class="nav-link" id="tabRatesBtn" onclick="switchSellerTab('rates')">Bullion Rates & Pricing</button>
-      </li>
-    </ul>
-  </div>
-</div>
+<!-- SCREEN 2: SELLER CENTRAL PORTAL (Hidden until authenticated) -->
+<div id="sellerDashboard" style="display: none;">
 
-<div class="container pb-5" style="max-width: 1260px;">
-
-  <!-- TAB 1: MANAGE INVENTORY (Amazon Seller Central Style) -->
-  <div id="viewManage">
-    <!-- KPI Summary Row -->
-    <div class="row g-3 mb-4">
-      <div class="col-md-3 col-6">
-        <div class="kpi-box">
-          <div class="kpi-label">Total Listings</div>
-          <div class="kpi-value" id="kpiTotal">0</div>
-        </div>
+  <!-- Top Header -->
+  <div class="top-bar">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2" style="max-width: 1260px;">
+      <div>
+        <h4 style="font-family: var(--font-serif);" class="m-0 fw-bold">Suman Jewellers — Seller Central</h4>
+        <small class="text-muted text-uppercase" style="letter-spacing: 0.08em;">Catalogue, Live Bullion Rates &amp; Inventory Control</small>
       </div>
-      <div class="col-md-3 col-6">
-        <div class="kpi-box">
-          <div class="kpi-label">In Stock</div>
-          <div class="kpi-value text-success" id="kpiInStock">0</div>
-        </div>
-      </div>
-      <div class="col-md-3 col-6">
-        <div class="kpi-box">
-          <div class="kpi-label">Made to Order</div>
-          <div class="kpi-value" style="color: var(--maroon-accent);" id="kpiMadeOrder">0</div>
-        </div>
-      </div>
-      <div class="col-md-3 col-6">
-        <div class="kpi-box">
-          <div class="kpi-label">Out of Stock</div>
-          <div class="kpi-value text-muted" id="kpiOutStock">0</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Search & Filter Bar -->
-    <div class="card-admin py-3 mb-3">
-      <div class="row g-2 align-items-end">
-        <div class="col-md-4">
-          <label class="form-label">Search Inventory</label>
-          <input type="text" id="invSearch" class="form-control" placeholder="Search by Title, SKU, ID, or HUID..." onkeyup="renderInventoryTable()">
-        </div>
-        <div class="col-md-3">
-          <label class="form-label">Department</label>
-          <select id="invCatFilter" class="form-select" onchange="renderInventoryTable()">
-            <option value="ALL">All Departments</option>
-            <option value="Gold Jewellery">Gold Jewellery</option>
-            <option value="Diamond Jewellery">Diamond Jewellery</option>
-            <option value="Silver Jewellery">Silver Jewellery</option>
-            <option value="Silver Artifacts">Silver Articles</option>
-            <option value="Coins, Ginni & Bars">Coins, Ginni & Bars</option>
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label">Stock Status</label>
-          <select id="invStockFilter" class="form-select" onchange="renderInventoryTable()">
-            <option value="ALL">All Statuses</option>
-            <option value="In Stock">In Stock</option>
-            <option value="Made to Order">Made to Order</option>
-            <option value="Out of Stock">Out of Stock</option>
-          </select>
-        </div>
-        <div class="col-md-2">
-          <button class="btn btn-maroon w-100" style="padding: 9px 12px;" onclick="openAddNewProduct()">+ Add Listing</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Inventory Table -->
-    <div class="card-admin p-0">
-      <div class="table-responsive">
-        <table class="table inv-table m-0">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Image</th>
-              <th>SKU / Product Details</th>
-              <th>Category & Purity</th>
-              <th>Net Wt (g)</th>
-              <th>Making / Minting</th>
-              <th>Live Price (Incl. GST)</th>
-              <th class="text-end">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="inventoryTableBody">
-            <tr><td colspan="8" class="text-center py-5 text-muted">Loading inventory catalogue...</td></tr>
-          </tbody>
-        </table>
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: var(--maroon-accent);">Gold 22K (10g): ₹<span id="admGold22">...</span></span>
+        <span class="badge rounded-0 py-2 px-3" style="background: #FAF7F2; border: 1px solid var(--border-subtle); color: #333;">Silver (10g): ₹<span id="admSilver">...</span></span>
+        <a href="index.html" target="_blank" class="btn btn-outline-dark btn-sm rounded-0 text-uppercase" style="font-size: 11px; letter-spacing: 0.06em;">View Storefront</a>
+        <button type="button" class="btn btn-outline-danger btn-sm rounded-0 text-uppercase" style="font-size: 11px; letter-spacing: 0.06em;" onclick="logoutAdmin()">Logout</button>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: ADD / EDIT PRODUCT LISTING FORM -->
-  <div id="viewAddEdit" style="display: none;">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h4 style="font-family: var(--font-serif);" class="m-0" id="formModeHeading">Add a New Jewellery Listing</h4>
-      <button type="button" class="btn btn-outline-dark btn-sm rounded-0 text-uppercase" onclick="switchSellerTab('manage')">Back to Inventory</button>
+  <!-- Seller Central Navigation Tabs -->
+  <div class="nav-seller mb-4">
+    <div class="container" style="max-width: 1260px;">
+      <ul class="nav flex-nowrap overflow-auto">
+        <li class="nav-item">
+          <button class="nav-link active" id="tabManageBtn" onclick="switchSellerTab('manage')">Manage Inventory (<span id="tabInvCount">0</span>)</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="tabAddBtn" onclick="openAddNewProduct()">+ Add New Product</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="tabRatesBtn" onclick="switchSellerTab('rates')">Bullion Rates &amp; Pricing</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="tabSecurityBtn" onclick="switchSellerTab('security')">Admin Security</button>
+        </li>
+      </ul>
     </div>
+  </div>
 
-    <form id="itemForm" onsubmit="handleProductSubmit(event)">
-      <input type="hidden" id="edit_id" value="">
-      <input type="hidden" id="edit_originalCategory" value="">
+  <div class="container pb-5" style="max-width: 1260px;">
 
-      <!-- Section 1: Vital Identity -->
-      <div class="card-admin">
-        <h6 class="section-heading">1. Product Identity & Classification</h6>
-
-        <div id="bullionModeBanner" class="mode-banner" style="display: none;">
-          <strong>Bullion Listing Mode Active:</strong> Dedicated fields for Gold Coins, 22K Ginni (Sovereign), Gold Bars / Biscuits, and Silver Coins / Bars are enabled below. Jewellery-only fields (gemstones, gender, ring size) are hidden automatically.
+    <!-- TAB 1: MANAGE INVENTORY -->
+    <div id="viewManage">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="kpi-box">
+            <div class="kpi-label">Total Listings</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+          </div>
         </div>
+        <div class="col-md-3 col-6">
+          <div class="kpi-box">
+            <div class="kpi-label">In Stock</div>
+            <div class="kpi-value text-success" id="kpiInStock">0</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="kpi-box">
+            <div class="kpi-label">Made to Order</div>
+            <div class="kpi-value" style="color: var(--maroon-accent);" id="kpiMadeOrder">0</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="kpi-box">
+            <div class="kpi-label">Out of Stock</div>
+            <div class="kpi-value text-muted" id="kpiOutStock">0</div>
+          </div>
+        </div>
+      </div>
 
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label">Product Title *</label>
-            <input type="text" id="p_title" class="form-control" placeholder="e.g. Royal Nakshi Temple Choker / 24K 10g Lakshmi Gold Coin" required>
+      <!-- Search & Filter Bar -->
+      <div class="card-admin py-3 mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label">Search Inventory</label>
+            <input type="text" id="invSearch" class="form-control" placeholder="Search by Title, SKU, ID, or HUID..." onkeyup="renderInventoryTable()">
           </div>
           <div class="col-md-3">
-            <label class="form-label">SKU / Design Code</label>
-            <input type="text" id="p_sku" class="form-control" placeholder="e.g. SJ-GLD-104">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Availability Status *</label>
-            <select id="p_stockStatus" class="form-select">
-              <option value="In Stock">In Stock</option>
-              <option value="Made to Order">Made to Order (7-10 Days)</option>
-              <option value="Out of Stock">Out of Stock</option>
-            </select>
-          </div>
-
-          <div class="col-md-3">
-            <label class="form-label">Department (Main Category) *</label>
-            <select id="p_mainCategory" class="form-select" onchange="adjustCategoryDefaults(this.value)">
+            <label class="form-label">Department</label>
+            <select id="invCatFilter" class="form-select" onchange="renderInventoryTable()">
+              <option value="ALL">All Departments</option>
               <option value="Gold Jewellery">Gold Jewellery</option>
               <option value="Diamond Jewellery">Diamond Jewellery</option>
               <option value="Silver Jewellery">Silver Jewellery</option>
               <option value="Silver Artifacts">Silver Articles</option>
-              <option value="Coins, Ginni & Bars">Coins, Ginni & Bars</option>
+              <option value="Coins, Ginni & Bars">Coins, Ginni &amp; Bars</option>
             </select>
           </div>
           <div class="col-md-3">
-            <label class="form-label" id="subCatLabel">Jewellery Type (Sub-Category) *</label>
-            <select id="p_subCategory" class="form-select" onchange="onSubCategoryChange(this.value)"></select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Metal Purity / Karat *</label>
-            <select id="p_karat" class="form-select" onchange="onKaratChange(this.value)"></select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Fineness / Millesimal *</label>
-            <select id="p_fineness" class="form-select">
-              <option value="916">916 (91.6% Hallmark)</option>
-              <option value="999.9">999.9 (24K Ultra Pure)</option>
-              <option value="999">999 (99.9% Pure)</option>
-              <option value="995">995 (99.5% Standard Bar)</option>
-              <option value="750">750 (18K Gold)</option>
-              <option value="585">585 (14K Gold)</option>
-              <option value="375">375 (9K Gold)</option>
-              <option value="925">925 (Sterling Silver)</option>
+            <label class="form-label">Stock Status</label>
+            <select id="invStockFilter" class="form-select" onchange="renderInventoryTable()">
+              <option value="ALL">All Statuses</option>
+              <option value="In Stock">In Stock</option>
+              <option value="Made to Order">Made to Order</option>
+              <option value="Out of Stock">Out of Stock</option>
             </select>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-maroon w-100" style="padding: 9px 12px;" onclick="openAddNewProduct()">+ Add Listing</button>
           </div>
         </div>
       </div>
 
-      <!-- Section 2: Multi-Angle HD Images (Direct Base64) -->
-      <div class="card-admin">
-        <h6 class="section-heading">2. High-Resolution HD Product Images (Direct Base64 — Up to 5 Photos)</h6>
-        <p class="text-muted small mb-2">Select one or multiple photos (front motif, reverse side, tamper-proof pack). Images are converted directly to HD Base64 in your browser and stored inside Google Sheets without any third-party service.</p>
-        <div class="input-group mb-2">
-          <input type="file" id="imageFileInput" class="form-control" accept="image/*" multiple onchange="processMultiHdBase64()">
-          <button class="btn btn-outline-dark rounded-0" type="button" id="uploadImgBtn" onclick="processMultiHdBase64()">Process Selected Photos</button>
-        </div>
-        <div id="galleryPreviewGrid" class="gallery-grid"></div>
-      </div>
-
-      <!-- Section 3: Weight, Making / Minting Charges & Valuation -->
-      <div class="card-admin">
-        <h6 class="section-heading" id="weightSectionHeading">3. Weight, Making Charges & Live Valuation</h6>
-        <div class="row g-3">
-          <div class="col-md-3" id="grossWeightCol">
-            <label class="form-label">Gross Weight (g) *</label>
-            <input type="number" step="0.001" id="p_gross" class="form-control">
-          </div>
-          <div class="col-md-3" id="netWeightCol">
-            <label class="form-label" id="netWeightLabel">Net Metal Weight (g) *</label>
-            <input type="number" step="0.001" id="p_net" class="form-control" oninput="updateLivePricePreview()" required>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label" id="makingTypeLabel">Making Charge Type *</label>
-            <select id="p_makingType" class="form-select" onchange="updateLivePricePreview()">
-              <option value="FLAT">Flat Amount (₹)</option>
-              <option value="PERCENT">Percentage of Metal (%)</option>
-              <option value="PER_GRAM">Per Gram Rate (₹ / g)</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label" id="makingValLabel">Making Value *</label>
-            <input type="number" step="0.01" id="p_makingValue" class="form-control" oninput="updateLivePricePreview()" required>
-          </div>
-        </div>
-
-        <!-- Diamond & Gemstone Ledger (Hidden in Bullion Mode) -->
-        <div id="stoneLedgerSection">
-          <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-            <label class="form-label m-0">Diamond & Gemstone Ledger (Optional)</label>
-            <button type="button" class="btn btn-outline-dark btn-sm rounded-0" onclick="addStoneRow()">+ Add Stone Entry</button>
-          </div>
-          <div id="stonesWrap"></div>
-        </div>
-
-        <!-- Live Price Estimator -->
-        <div class="live-preview-strip mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div class="small text-muted">
-            Metal: <strong>₹<span id="prevMetal">0</span></strong> &nbsp;|&nbsp;
-            <span id="prevMakingTitle">Making</span>: <strong>₹<span id="prevMaking">0</span></strong> &nbsp;|&nbsp;
-            <span id="prevStoneSpan">Stones: <strong>₹<span id="prevStone">0</span></strong> &nbsp;|&nbsp;</span>
-            GST: <strong>₹<span id="prevGst">0</span></strong>
-          </div>
-          <div style="font-family: var(--font-serif); font-size: 18px; color: var(--maroon-accent); font-weight: 700;">
-            Estimated Final Price: ₹<span id="prevTotal">0</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 4: Hallmark, Bullion / Jewellery Specifications & Description -->
-      <div class="card-admin">
-        <h6 class="section-heading" id="specSectionHeading">4. Hallmark, Specifications & Description</h6>
-        <div class="row g-3">
-          <div class="col-md-4">
-            <label class="form-label">Hallmark / Assay Certification *</label>
-            <input type="text" id="p_cert" class="form-control" value="BIS 916 Hallmarked" required>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">6-Digit BIS HUID / Serial No.</label>
-            <input type="text" id="p_huid" class="form-control" placeholder="e.g. A9B4K2">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">Metal Colour / Finish</label>
-            <select id="p_metalColour" class="form-select">
-              <option value="Yellow Gold">Yellow Gold</option>
-              <option value="Rose Gold">Rose Gold</option>
-              <option value="White Gold">White Gold</option>
-              <option value="Antique Matte Gold">Antique Matte Gold</option>
-              <option value="Two-Tone Gold">Two-Tone Gold</option>
-              <option value="Pure Silver Finish">Pure Silver Finish</option>
-              <option value="Oxidised Silver">Oxidised Silver</option>
-            </select>
-          </div>
-
-          <!-- Bullion-Only Fields (Shown when Coins, Ginni & Bars is selected) -->
-          <div class="col-md-4 bullion-only" style="display: none;">
-            <label class="form-label">Motif / Design Imprint</label>
-            <select id="p_bullionMotif" class="form-select">
-              <option value="Goddess Lakshmi">Goddess Lakshmi</option>
-              <option value="Lakshmi & Ganesh">Lakshmi & Ganesh</option>
-              <option value="Queen / Sovereign (Ginni)">Queen / Sovereign (Ginni)</option>
-              <option value="Lotus Motif">Lotus Motif</option>
-              <option value="Sacred Om">Sacred Om</option>
-              <option value="Suman Jewellers Minted Emblem">Suman Jewellers Minted Emblem</option>
-              <option value="Plain Investment Bar">Plain Investment Bar</option>
-            </select>
-          </div>
-          <div class="col-md-4 bullion-only" style="display: none;">
-            <label class="form-label">Bullion Shape & Minting</label>
-            <select id="p_bullionShape" class="form-select">
-              <option value="Round Minted Coin">Round Minted Coin</option>
-              <option value="Rectangular Minted Bar / Biscuit">Rectangular Minted Bar / Biscuit</option>
-              <option value="Oval Minted Coin">Oval Minted Coin</option>
-              <option value="Cast Bullion Ingot">Cast Bullion Ingot</option>
-            </select>
-          </div>
-          <div class="col-md-4 bullion-only" style="display: none;">
-            <label class="form-label">Packaging & Weight Tolerance</label>
-            <select id="p_bullionPackaging" class="form-select">
-              <option value="Tamper-Proof CertiCard Blister Pack">Tamper-Proof CertiCard Blister Pack</option>
-              <option value="Signature Velvet Gift Box">Signature Velvet Gift Box</option>
-              <option value="Assay Sealed Card + Velvet Box">Assay Sealed Card + Velvet Box</option>
-              <option value="Protective Capsule">Protective Capsule</option>
-            </select>
-          </div>
-
-          <!-- Jewellery-Only Fields (Hidden in Bullion Mode) -->
-          <div class="col-md-4 jewellery-only">
-            <label class="form-label">Size / Length / Dimensions</label>
-            <input type="text" id="p_size" class="form-control" placeholder="e.g. Ring Size 14 / Bangle 2.6 / 18 Inches">
-          </div>
-          <div class="col-md-4 jewellery-only">
-            <label class="form-label">Occasion</label>
-            <select id="p_occasion" class="form-select">
-              <option value="Festive & Bridal">Festive & Bridal</option>
-              <option value="Dailywear">Dailywear</option>
-              <option value="Party & Evening">Party & Evening</option>
-              <option value="Gifting & Investment">Gifting & Investment</option>
-            </select>
-          </div>
-          <div class="col-md-4 jewellery-only">
-            <label class="form-label">Ideal For (Gender)</label>
-            <select id="p_gender" class="form-select">
-              <option value="Women">Women</option>
-              <option value="Men">Men</option>
-              <option value="Unisex">Unisex</option>
-              <option value="Kids">Kids</option>
-            </select>
-          </div>
-
-          <div class="col-12">
-            <label class="form-label">Product Description & Craftsmanship / Assay Notes</label>
-            <textarea id="p_desc" class="form-control" rows="3" placeholder="Describe the artistry, clasp style, stone setting, or bullion assay packaging..."></textarea>
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label text-danger fw-bold">Admin Password *</label>
-            <input type="password" id="p_password" class="form-control border-danger" placeholder="Enter Admin Password" required>
-          </div>
-          <div class="col-md-6 d-flex align-items-end">
-            <button type="submit" id="subBtn" class="btn btn-maroon w-100">Publish Listing to Catalogue</button>
-          </div>
-        </div>
-      </div>
-    </form>
-  </div>
-
-  <!-- TAB 3: BULLION RATES CONTROLLER -->
-  <div id="viewRates" style="display: none;">
-    <div class="card-admin" style="max-width: 720px;">
-      <h5 style="font-family: var(--font-serif); color: var(--maroon-accent);" class="mb-2">Master Metal Benchmarks (Per 10 Grams)</h5>
-      <p class="text-muted small mb-4">Enter today's 10-gram rate. The pricing engine automatically recalculates 24K, 22K, 18K, 14K, 9K, and Silver prices across every category sheet.</p>
-
-      <div class="row g-3">
-        <div class="col-md-6">
-          <label class="form-label">Gold 22K Rate (₹ / 10g)</label>
-          <input type="number" id="rateGold22Input" class="form-control" placeholder="e.g. 68000">
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Silver Rate (₹ / 10g)</label>
-          <input type="number" id="rateSilverInput" class="form-control" placeholder="e.g. 920">
-        </div>
-        <div class="col-12 mt-3">
-          <button class="btn btn-maroon w-100" id="btnRates" onclick="updateRates()">Recalculate Global Catalogue</button>
+      <!-- Inventory Table -->
+      <div class="card-admin p-0">
+        <div class="table-responsive">
+          <table class="table inv-table m-0">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Image</th>
+                <th>SKU / Product Details</th>
+                <th>Category &amp; Purity</th>
+                <th>Net Wt (g)</th>
+                <th>Making / Minting</th>
+                <th>Live Price (Incl. GST)</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody">
+              <tr><td colspan="8" class="text-center py-5 text-muted">Loading inventory catalogue...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
 
+    <!-- TAB 2: ADD / EDIT PRODUCT LISTING FORM -->
+    <div id="viewAddEdit" style="display: none;">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 style="font-family: var(--font-serif);" class="m-0" id="formModeHeading">Add a New Jewellery Listing</h4>
+        <button type="button" class="btn btn-outline-dark btn-sm rounded-0 text-uppercase" onclick="switchSellerTab('manage')">Back to Inventory</button>
+      </div>
+
+      <form id="itemForm" onsubmit="handleProductSubmit(event)">
+        <input type="hidden" id="edit_id" value="">
+        <input type="hidden" id="edit_originalCategory" value="">
+
+        <!-- Section 1: Vital Identity -->
+        <div class="card-admin">
+          <h6 class="section-heading">1. Product Identity &amp; Classification</h6>
+
+          <div id="bullionModeBanner" class="mode-banner" style="display: none;">
+            <strong>Bullion Listing Mode Active:</strong> Dedicated fields for Gold Coins, 22K Ginni (Sovereign), Gold Bars / Biscuits, and Silver Coins / Bars are enabled below. Jewellery-only fields (gemstones, gender, ring size) are hidden automatically.
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Product Title *</label>
+              <input type="text" id="p_title" class="form-control" placeholder="e.g. Royal Nakshi Temple Choker / 24K 10g Lakshmi Gold Coin" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">SKU / Design Code</label>
+              <input type="text" id="p_sku" class="form-control" placeholder="e.g. SJ-GLD-104">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Availability Status *</label>
+              <select id="p_stockStatus" class="form-select">
+                <option value="In Stock">In Stock</option>
+                <option value="Made to Order">Made to Order (7-10 Days)</option>
+                <option value="Out of Stock">Out of Stock</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Department (Main Category) *</label>
+              <select id="p_mainCategory" class="form-select" onchange="adjustCategoryDefaults(this.value)">
+                <option value="Gold Jewellery">Gold Jewellery</option>
+                <option value="Diamond Jewellery">Diamond Jewellery</option>
+                <option value="Silver Jewellery">Silver Jewellery</option>
+                <option value="Silver Artifacts">Silver Articles</option>
+                <option value="Coins, Ginni & Bars">Coins, Ginni &amp; Bars</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" id="subCatLabel">Jewellery Type (Sub-Category) *</label>
+              <select id="p_subCategory" class="form-select" onchange="onSubCategoryChange(this.value)"></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Metal Purity / Karat *</label>
+              <select id="p_karat" class="form-select" onchange="onKaratChange(this.value)"></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Fineness / Millesimal *</label>
+              <select id="p_fineness" class="form-select">
+                <option value="916">916 (91.6% Hallmark)</option>
+                <option value="999.9">999.9 (24K Ultra Pure)</option>
+                <option value="999">999 (99.9% Pure)</option>
+                <option value="995">995 (99.5% Standard Bar)</option>
+                <option value="750">750 (18K Gold)</option>
+                <option value="585">585 (14K Gold)</option>
+                <option value="375">375 (9K Gold)</option>
+                <option value="925">925 (Sterling Silver)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Multi-Angle HD Images (Direct Base64) -->
+        <div class="card-admin">
+          <h6 class="section-heading">2. High-Resolution HD Product Images (Direct Base64 — Up to 5 Photos)</h6>
+          <p class="text-muted small mb-2">Select one or multiple photos (front motif, reverse side, tamper-proof pack). Images are converted directly to HD Base64 in your browser and stored inside Google Sheets without any third-party service.</p>
+          <div class="input-group mb-2">
+            <input type="file" id="imageFileInput" class="form-control" accept="image/*" multiple onchange="processMultiHdBase64()">
+            <button class="btn btn-outline-dark rounded-0" type="button" id="uploadImgBtn" onclick="processMultiHdBase64()">Process Selected Photos</button>
+          </div>
+          <div id="galleryPreviewGrid" class="gallery-grid"></div>
+        </div>
+
+        <!-- Section 3: Weight, Making / Minting Charges & Valuation -->
+        <div class="card-admin">
+          <h6 class="section-heading" id="weightSectionHeading">3. Weight, Making Charges &amp; Live Valuation</h6>
+          <div class="row g-3">
+            <div class="col-md-3" id="grossWeightCol">
+              <label class="form-label">Gross Weight (g) *</label>
+              <input type="number" step="0.001" id="p_gross" class="form-control">
+            </div>
+            <div class="col-md-3" id="netWeightCol">
+              <label class="form-label" id="netWeightLabel">Net Metal Weight (g) *</label>
+              <input type="number" step="0.001" id="p_net" class="form-control" oninput="updateLivePricePreview()" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" id="makingTypeLabel">Making Charge Type *</label>
+              <select id="p_makingType" class="form-select" onchange="updateLivePricePreview()">
+                <option value="FLAT">Flat Amount (₹)</option>
+                <option value="PERCENT">Percentage of Metal (%)</option>
+                <option value="PER_GRAM">Per Gram Rate (₹ / g)</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" id="makingValLabel">Making Value *</label>
+              <input type="number" step="0.01" id="p_makingValue" class="form-control" oninput="updateLivePricePreview()" required>
+            </div>
+          </div>
+
+          <!-- Diamond & Gemstone Ledger (Hidden in Bullion Mode) -->
+          <div id="stoneLedgerSection">
+            <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+              <label class="form-label m-0">Diamond &amp; Gemstone Ledger (Optional)</label>
+              <button type="button" class="btn btn-outline-dark btn-sm rounded-0" onclick="addStoneRow()">+ Add Stone Entry</button>
+            </div>
+            <div id="stonesWrap"></div>
+          </div>
+
+          <!-- Live Price Estimator -->
+          <div class="live-preview-strip mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="small text-muted">
+              Metal: <strong>₹<span id="prevMetal">0</span></strong> &nbsp;|&nbsp;
+              <span id="prevMakingTitle">Making</span>: <strong>₹<span id="prevMaking">0</span></strong> &nbsp;|&nbsp;
+              <span id="prevStoneSpan">Stones: <strong>₹<span id="prevStone">0</span></strong> &nbsp;|&nbsp;</span>
+              GST: <strong>₹<span id="prevGst">0</span></strong>
+            </div>
+            <div style="font-family: var(--font-serif); font-size: 18px; color: var(--maroon-accent); font-weight: 700;">
+              Estimated Final Price: ₹<span id="prevTotal">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Hallmark, Bullion / Jewellery Specifications & Description -->
+        <div class="card-admin">
+          <h6 class="section-heading" id="specSectionHeading">4. Hallmark, Specifications &amp; Description</h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Hallmark / Assay Certification *</label>
+              <input type="text" id="p_cert" class="form-control" value="BIS 916 Hallmarked" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">6-Digit BIS HUID / Serial No.</label>
+              <input type="text" id="p_huid" class="form-control" placeholder="e.g. A9B4K2">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Metal Colour / Finish</label>
+              <select id="p_metalColour" class="form-select">
+                <option value="Yellow Gold">Yellow Gold</option>
+                <option value="Rose Gold">Rose Gold</option>
+                <option value="White Gold">White Gold</option>
+                <option value="Antique Matte Gold">Antique Matte Gold</option>
+                <option value="Two-Tone Gold">Two-Tone Gold</option>
+                <option value="Pure Silver Finish">Pure Silver Finish</option>
+                <option value="Oxidised Silver">Oxidised Silver</option>
+              </select>
+            </div>
+
+            <!-- Bullion-Only Fields -->
+            <div class="col-md-4 bullion-only" style="display: none;">
+              <label class="form-label">Motif / Design Imprint</label>
+              <select id="p_bullionMotif" class="form-select">
+                <option value="Goddess Lakshmi">Goddess Lakshmi</option>
+                <option value="Lakshmi & Ganesh">Lakshmi &amp; Ganesh</option>
+                <option value="Queen / Sovereign (Ginni)">Queen / Sovereign (Ginni)</option>
+                <option value="Lotus Motif">Lotus Motif</option>
+                <option value="Sacred Om">Sacred Om</option>
+                <option value="Suman Jewellers Minted Emblem">Suman Jewellers Minted Emblem</option>
+                <option value="Plain Investment Bar">Plain Investment Bar</option>
+              </select>
+            </div>
+            <div class="col-md-4 bullion-only" style="display: none;">
+              <label class="form-label">Bullion Shape &amp; Minting</label>
+              <select id="p_bullionShape" class="form-select">
+                <option value="Round Minted Coin">Round Minted Coin</option>
+                <option value="Rectangular Minted Bar / Biscuit">Rectangular Minted Bar / Biscuit</option>
+                <option value="Oval Minted Coin">Oval Minted Coin</option>
+                <option value="Cast Bullion Ingot">Cast Bullion Ingot</option>
+              </select>
+            </div>
+            <div class="col-md-4 bullion-only" style="display: none;">
+              <label class="form-label">Packaging &amp; Weight Tolerance</label>
+              <select id="p_bullionPackaging" class="form-select">
+                <option value="Tamper-Proof CertiCard Blister Pack">Tamper-Proof CertiCard Blister Pack</option>
+                <option value="Signature Velvet Gift Box">Signature Velvet Gift Box</option>
+                <option value="Assay Sealed Card + Velvet Box">Assay Sealed Card + Velvet Box</option>
+                <option value="Protective Capsule">Protective Capsule</option>
+              </select>
+            </div>
+
+            <!-- Jewellery-Only Fields -->
+            <div class="col-md-4 jewellery-only">
+              <label class="form-label">Size / Length / Dimensions</label>
+              <input type="text" id="p_size" class="form-control" placeholder="e.g. Ring Size 14 / Bangle 2.6 / 18 Inches">
+            </div>
+            <div class="col-md-4 jewellery-only">
+              <label class="form-label">Occasion</label>
+              <select id="p_occasion" class="form-select">
+                <option value="Festive & Bridal">Festive &amp; Bridal</option>
+                <option value="Dailywear">Dailywear</option>
+                <option value="Party & Evening">Party &amp; Evening</option>
+                <option value="Gifting & Investment">Gifting &amp; Investment</option>
+              </select>
+            </div>
+            <div class="col-md-4 jewellery-only">
+              <label class="form-label">Ideal For (Gender)</label>
+              <select id="p_gender" class="form-select">
+                <option value="Women">Women</option>
+                <option value="Men">Men</option>
+                <option value="Unisex">Unisex</option>
+                <option value="Kids">Kids</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Product Description &amp; Craftsmanship / Assay Notes</label>
+              <textarea id="p_desc" class="form-control" rows="3" placeholder="Describe the artistry, clasp style, stone setting, or bullion assay packaging..."></textarea>
+            </div>
+
+            <div class="col-12 mt-3">
+              <button type="submit" id="subBtn" class="btn btn-maroon w-100">Publish Listing to Catalogue</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- TAB 3: BULLION RATES CONTROLLER -->
+    <div id="viewRates" style="display: none;">
+      <div class="card-admin" style="max-width: 720px;">
+        <h5 style="font-family: var(--font-serif); color: var(--maroon-accent);" class="mb-2">Master Metal Benchmarks (Per 10 Grams)</h5>
+        <p class="text-muted small mb-4">Enter today's 10-gram rate. The pricing engine automatically recalculates 24K, 22K, 18K, 14K, 9K, and Silver prices across every category sheet.</p>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Gold 22K Rate (₹ / 10g)</label>
+            <input type="number" id="rateGold22Input" class="form-control" placeholder="e.g. 68000">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Silver Rate (₹ / 10g)</label>
+            <input type="number" id="rateSilverInput" class="form-control" placeholder="e.g. 920">
+          </div>
+          <div class="col-12 mt-3">
+            <button class="btn btn-maroon w-100" id="btnRates" onclick="updateRates()">Recalculate Global Catalogue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ADMIN SECURITY (Change Database Password Directly) -->
+    <div id="viewSecurity" style="display: none;">
+      <div class="card-admin" style="max-width: 600px;">
+        <h5 style="font-family: var(--font-serif); color: var(--maroon-accent);" class="mb-2">Admin Password Management</h5>
+        <p class="text-muted small mb-4">Your admin password is stored directly in your Google Sheet database (<code>Rates</code> tab, cell <code>B4</code>). Updating it here or directly inside cell <code>B4</code> of your Google Sheet takes effect immediately.</p>
+
+        <form id="changePwdForm" onsubmit="handleChangePassword(event)">
+          <div class="mb-3">
+            <label class="form-label">Current Admin Password *</label>
+            <input type="password" id="secOldPwd" class="form-control" placeholder="Enter current password" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Admin Password *</label>
+            <input type="password" id="secNewPwd" class="form-control" placeholder="Enter new password (minimum 4 characters)" minlength="4" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Confirm New Password *</label>
+            <input type="password" id="secConfirmPwd" class="form-control" placeholder="Re-enter new password" minlength="4" required>
+          </div>
+          <button type="submit" id="btnChangePwd" class="btn btn-maroon w-100">Update Database Password</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
 </div>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbz5uc_CI0_NhdStVcFhtvDJ7PORoGu7qzlx_JL44S1G4tQmvxpo9tPRicv9a_rNrqT5/exec";
+  const AUTH_SESSION_KEY = "SJ_ADMIN_SESSION_PWD";
   const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
     "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><rect width='200' height='200' fill='#EDE7DE'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#6B1D2F' font-family='Georgia, serif' font-size='14'>NO IMAGE</text></svg>"
   );
@@ -610,6 +689,7 @@
     'Gold Coin', 'Gold Ginni (Sovereign)', 'Gold Bar / Biscuit', 'Silver Coin', 'Silver Bar / Ingot'
   ];
 
+  let ADMIN_TOKEN = "";
   let STORE_DATA = { rates: { gold22kPer10g: 68000, silverPer10g: 920, gst: 3 }, products: [] };
   let GALLERY_ITEMS = [];
 
@@ -624,14 +704,116 @@
     }, 3600);
   }
 
+  /* ---------- Database-Backed Admin Login & Session ---------- */
+
+  async function verifyPasswordWithServer(pwd) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'verifyLogin', password: pwd })
+    });
+    return await res.json();
+  }
+
+  async function handleAdminLogin(e) {
+    e.preventDefault();
+    const pwdInput = document.getElementById('loginPasswordInput');
+    const errBox = document.getElementById('loginErrorMsg');
+    const btn = document.getElementById('loginSubmitBtn');
+    const enteredPwd = pwdInput.value.trim();
+
+    errBox.style.display = 'none';
+    btn.disabled = true;
+    btn.innerText = 'Verifying...';
+
+    try {
+      const result = await verifyPasswordWithServer(enteredPwd);
+      if (result && result.success) {
+        ADMIN_TOKEN = enteredPwd;
+        sessionStorage.setItem(AUTH_SESSION_KEY, enteredPwd);
+        unlockDashboard();
+      } else {
+        errBox.innerText = (result && result.error) ? result.error : 'Incorrect Admin Password.';
+        errBox.style.display = 'block';
+      }
+    } catch (err) {
+      errBox.innerText = 'Unable to reach server. Please check your connection.';
+      errBox.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Unlock Seller Central';
+    }
+  }
+
+  function unlockDashboard() {
+    document.getElementById('loginGate').style.display = 'none';
+    document.getElementById('sellerDashboard').style.display = 'block';
+    initAdmin();
+  }
+
+  function logoutAdmin() {
+    ADMIN_TOKEN = "";
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    document.getElementById('sellerDashboard').style.display = 'none';
+    document.getElementById('loginGate').style.display = 'flex';
+    document.getElementById('loginPasswordInput').value = '';
+    showToast('Logged out of Seller Central.');
+  }
+
+  async function handleChangePassword(e) {
+    e.preventDefault();
+    const oldPwd = document.getElementById('secOldPwd').value.trim();
+    const newPwd = document.getElementById('secNewPwd').value.trim();
+    const confirmPwd = document.getElementById('secConfirmPwd').value.trim();
+
+    if (newPwd !== confirmPwd) {
+      showToast('New password and confirm password do not match.');
+      return;
+    }
+
+    const btn = document.getElementById('btnChangePwd');
+    btn.disabled = true;
+    btn.innerText = 'Updating Password...';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'changePassword',
+          oldPassword: oldPwd,
+          newPassword: newPwd
+        })
+      });
+      const out = await res.json();
+      if (out && out.success) {
+        ADMIN_TOKEN = newPwd;
+        sessionStorage.setItem(AUTH_SESSION_KEY, newPwd);
+        document.getElementById('changePwdForm').reset();
+        showToast('Database password updated successfully.');
+      } else {
+        showToast((out && out.error) ? out.error : 'Failed to update password.');
+      }
+    } catch (err) {
+      showToast('Error communicating with database.');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Update Database Password';
+    }
+  }
+
+  /* ---------- Navigation & UI Controls ---------- */
+
   function switchSellerTab(tab) {
     document.getElementById('viewManage').style.display = tab === 'manage' ? 'block' : 'none';
     document.getElementById('viewAddEdit').style.display = tab === 'addEdit' ? 'block' : 'none';
     document.getElementById('viewRates').style.display = tab === 'rates' ? 'block' : 'none';
+    document.getElementById('viewSecurity').style.display = tab === 'security' ? 'block' : 'none';
 
     document.getElementById('tabManageBtn').classList.toggle('active', tab === 'manage');
     document.getElementById('tabAddBtn').classList.toggle('active', tab === 'addEdit');
     document.getElementById('tabRatesBtn').classList.toggle('active', tab === 'rates');
+    document.getElementById('tabSecurityBtn').classList.toggle('active', tab === 'security');
   }
 
   function supportsWebP() {
@@ -1050,7 +1232,13 @@
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'quickUpdate', id: id, mainCategory: mainCategory, fields: fields })
+        body: JSON.stringify({
+          action: 'quickUpdate',
+          password: ADMIN_TOKEN,
+          id: id,
+          mainCategory: mainCategory,
+          fields: fields
+        })
       });
       const out = await res.json();
       if (out.success) {
@@ -1058,7 +1246,7 @@
         showToast('Inventory updated.');
         initAdmin();
       } else {
-        showToast('Update failed: ' + (out.error || 'Unknown error'));
+        showToast('Update failed: ' + (out.error || 'Session expired'));
       }
     } catch (err) {
       showToast('Update synchronised.');
@@ -1143,22 +1331,28 @@
   }
 
   async function deleteListing(id, mainCategory, title) {
-    const pwd = prompt(`Enter Admin Password (1108) to permanently delete "${title}":`);
-    if (pwd !== '1108') {
-      if (pwd !== null) showToast('Incorrect Admin Password.');
-      return;
-    }
+    if (!confirm(`Delete "${title}" permanently from your inventory?`)) return;
 
     showToast('Deleting listing...');
     try {
-      await fetch(API_URL, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'deleteProduct', id: id, mainCategory: mainCategory })
+        body: JSON.stringify({
+          action: 'deleteProduct',
+          password: ADMIN_TOKEN,
+          id: id,
+          mainCategory: mainCategory
+        })
       });
-      sessionStorage.removeItem('SJ_STORE_CACHE');
-      showToast('Listing removed from inventory.');
-      initAdmin();
+      const out = await res.json();
+      if (out && out.success) {
+        sessionStorage.removeItem('SJ_STORE_CACHE');
+        showToast('Listing removed from inventory.');
+        initAdmin();
+      } else {
+        showToast((out && out.error) ? out.error : 'Failed to delete listing.');
+      }
     } catch (err) {
       showToast('Listing removed.');
       initAdmin();
@@ -1173,14 +1367,24 @@
     btn.innerText = 'Synchronising...';
 
     try {
-      await fetch(API_URL, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'updateRate', goldRate22kPer10g: g22Per10g, silverRatePer10g: sPer10g })
+        body: JSON.stringify({
+          action: 'updateRate',
+          password: ADMIN_TOKEN,
+          goldRate22kPer10g: g22Per10g,
+          silverRatePer10g: sPer10g
+        })
       });
-      sessionStorage.removeItem('SJ_STORE_CACHE');
-      showToast('10g bullion benchmarks synchronised across all sheets.');
-      initAdmin();
+      const out = await res.json();
+      if (out && out.success) {
+        sessionStorage.removeItem('SJ_STORE_CACHE');
+        showToast('10g bullion benchmarks synchronised across all sheets.');
+        initAdmin();
+      } else {
+        showToast((out && out.error) ? out.error : 'Failed to update rates.');
+      }
     } catch (e) {
       showToast('Benchmarks synchronised.');
       initAdmin();
@@ -1192,12 +1396,6 @@
 
   async function handleProductSubmit(e) {
     e.preventDefault();
-
-    const adminPassword = document.getElementById('p_password').value;
-    if (adminPassword !== '1108') {
-      showToast('Incorrect Admin Password. Unauthorised action.');
-      return;
-    }
 
     if (GALLERY_ITEMS.length === 0) {
       showToast('Please upload at least one product image.');
@@ -1257,18 +1455,24 @@
     };
 
     try {
-      await fetch(API_URL, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: editId ? 'updateProduct' : 'saveProduct',
+          password: ADMIN_TOKEN,
           product: payload
         })
       });
-      sessionStorage.removeItem('SJ_STORE_CACHE');
-      showToast(editId ? 'Listing updated successfully.' : 'New listing published to catalogue.');
-      await initAdmin();
-      switchSellerTab('manage');
+      const out = await res.json();
+      if (out && out.success) {
+        sessionStorage.removeItem('SJ_STORE_CACHE');
+        showToast(editId ? 'Listing updated successfully.' : 'New listing published to catalogue.');
+        await initAdmin();
+        switchSellerTab('manage');
+      } else {
+        showToast((out && out.error) ? out.error : 'Failed to save record.');
+      }
     } catch (err) {
       showToast('Record saved.');
       await initAdmin();
@@ -1279,7 +1483,22 @@
     }
   }
 
-  window.onload = initAdmin;
+  window.onload = async () => {
+    const savedSessionPwd = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (savedSessionPwd) {
+      try {
+        const check = await verifyPasswordWithServer(savedSessionPwd);
+        if (check && check.success) {
+          ADMIN_TOKEN = savedSessionPwd;
+          unlockDashboard();
+          return;
+        }
+      } catch (e) {
+        // Require fresh login on network error
+      }
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+    }
+  };
 </script>
 </body>
 </html>
