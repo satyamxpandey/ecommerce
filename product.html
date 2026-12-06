@@ -172,6 +172,19 @@
       font-weight: 600;
     }
 
+    .minted-badge {
+      display: inline-block;
+      border: 1px solid var(--maroon);
+      background: rgba(128, 0, 32, 0.06);
+      color: var(--maroon);
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 8px 16px;
+      margin-bottom: 22px;
+    }
+
     .btn-karat {
       border: 1px solid var(--border);
       background: var(--surface-cream);
@@ -498,11 +511,14 @@
 
     function calculatePrice(selectedKarat) {
       let metalCost = 0;
-      const isSilver = ITEM.mainCategory.includes('Silver');
+      const cat = String(ITEM.mainCategory || '');
+      const sub = String(ITEM.subCategory || '');
+      const k = String(selectedKarat || '').toUpperCase().trim();
+      const isSilver = cat.includes('Silver') || sub.includes('Silver') || k === '925' || k === '999';
       const netWt = Number(ITEM.netMetalWt || 0);
 
       if (isSilver) {
-        const factor = (selectedKarat === '925') ? 0.9250 : 1.0000;
+        const factor = (k === '925') ? 0.9250 : 1.0000;
         const silver10g = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920);
         const silverPerGram = silver10g > 1000 ? (silver10g / 10) : silver10g;
         metalCost = netWt * (silverPerGram * factor);
@@ -514,7 +530,7 @@
           "14K": 14 / 22,
           "9K":  9 / 22
         };
-        const factor = ratioFrom22k[selectedKarat] || 1.0;
+        const factor = ratioFrom22k[k] || 1.0;
         const gold22k10g = Number(STORE_DATA.rates.gold22kPer10g || STORE_DATA.rates.gold22k || 68000);
         const gold22kPerGram = gold22k10g > 10000 ? (gold22k10g / 10) : gold22k10g;
         metalCost = netWt * (gold22kPerGram * factor);
@@ -542,12 +558,18 @@
 
     function renderProductStage(selectedKarat) {
       const calc = calculatePrice(selectedKarat);
-      const isSilver = ITEM.mainCategory.includes('Silver');
-      const waMsg = encodeURIComponent(`Enquiry for bespoke piece: "${ITEM.title}" (SKU: ${ITEM.sku || ITEM.id}, ${selectedKarat} Purity) at dynamic benchmark valuation of ₹${calc.finalPrice.toLocaleString('en-IN')}.`);
+      const isBullion = ITEM.mainCategory === 'Coins, Ginni & Bars';
+      const cat = String(ITEM.mainCategory || '');
+      const sub = String(ITEM.subCategory || '');
+      const kUpper = String(selectedKarat || '').toUpperCase().trim();
+      const isSilver = cat.includes('Silver') || sub.includes('Silver') || kUpper === '925' || kUpper === '999';
+
+      const purityText = ITEM.fineness ? `${selectedKarat} (${ITEM.fineness})` : selectedKarat;
+      const waMsg = encodeURIComponent(`Enquiry for: "${ITEM.title}" (SKU: ${ITEM.sku || ITEM.id}, ${purityText}, ${ITEM.netMetalWt}g) at live benchmark valuation of ₹${calc.finalPrice.toLocaleString('en-IN')}.`);
       const waLink = `https://wa.me/${WHATSAPP_PHONE}?text=${waMsg}`;
 
       let stoneRows = '';
-      if (ITEM.stones && ITEM.stones.length > 0) {
+      if (!isBullion && ITEM.stones && ITEM.stones.length > 0) {
         stoneRows = ITEM.stones.map(s => `
           <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
             <span class="text-muted small">${s.type} (${s.carat ? s.carat + ' ct' : s.qty + ' pcs'})</span>
@@ -568,6 +590,40 @@
             `).join('')}
           </div>`
         : '';
+
+      const specsHtml = isBullion
+        ? `<div class="spec-grid">
+            <div class="spec-item"><span>Bullion Type</span><strong>${ITEM.subCategory || 'Gold Coin'}</strong></div>
+            <div class="spec-item"><span>Minted Weight</span><strong>${ITEM.netMetalWt} Grams</strong></div>
+            <div class="spec-item"><span>Purity &amp; Fineness</span><strong>${purityText}</strong></div>
+            <div class="spec-item"><span>Assay / Hallmark</span><strong>${ITEM.huid ? ITEM.huid + ' (' + ITEM.certificate + ')' : (ITEM.certificate || 'Assay Certified')}</strong></div>
+            ${ITEM.bullionMotif ? `<div class="spec-item"><span>Motif / Imprint</span><strong>${ITEM.bullionMotif}</strong></div>` : ''}
+            ${ITEM.bullionShape ? `<div class="spec-item"><span>Shape &amp; Minting</span><strong>${ITEM.bullionShape}</strong></div>` : ''}
+            ${ITEM.bullionPackaging ? `<div class="spec-item" style="grid-column: span 2;"><span>Packaging &amp; Tolerance</span><strong>${ITEM.bullionPackaging}</strong></div>` : ''}
+          </div>`
+        : `<div class="spec-grid">
+            <div class="spec-item"><span>Category</span><strong>${ITEM.mainCategory} (${ITEM.subCategory || 'Jewellery'})</strong></div>
+            <div class="spec-item"><span>Gross / Net Weight</span><strong>${ITEM.grossWt || ITEM.netMetalWt}g / ${ITEM.netMetalWt}g</strong></div>
+            <div class="spec-item"><span>Metal Colour</span><strong>${ITEM.metalColour || 'Yellow Gold'}</strong></div>
+            <div class="spec-item"><span>HUID / Hallmark</span><strong>${ITEM.huid || ITEM.certificate || 'BIS 916'}</strong></div>
+            ${ITEM.sizeDimensions ? `<div class="spec-item"><span>Size / Dimensions</span><strong>${ITEM.sizeDimensions}</strong></div>` : ''}
+            <div class="spec-item"><span>Occasion / Ideal For</span><strong>${ITEM.occasion || 'Festive & Bridal'} (${ITEM.gender || 'Women'})</strong></div>
+          </div>`;
+
+      const puritySelectorHtml = isBullion
+        ? `<div>
+            <label class="form-label small text-muted text-uppercase fw-bold mb-2" style="letter-spacing: 0.1em;">Certified Minted Purity</label>
+            <div><span class="minted-badge">Fixed Minted Purity: ${purityText}</span></div>
+          </div>`
+        : `<label class="form-label small text-muted text-uppercase fw-bold mb-2" style="letter-spacing: 0.1em;">Select Purity Grade</label>
+          <div class="d-flex gap-2 mb-4 flex-wrap">
+            ${karatOptions.map(k => `
+              <div>
+                <input type="radio" class="btn-check" name="kOptions" id="k_${k}" ${k === selectedKarat ? 'checked' : ''} onchange="renderProductStage('${k}')">
+                <label class="btn btn-karat" for="k_${k}">${k}</label>
+              </div>
+            `).join('')}
+          </div>`;
 
       document.getElementById('mainStage').innerHTML = `
         <div class="mb-4 reveal">
@@ -590,39 +646,25 @@
               </div>
 
               <h2 class="brand-font mb-2">${ITEM.title}</h2>
-              <p class="text-muted small mb-4" style="line-height: 1.7;">${ITEM.description || 'Mastercrafted precious piece finished with authentic purity hallmarks.'}</p>
+              <p class="text-muted small mb-4" style="line-height: 1.7;">${ITEM.description || (isBullion ? 'Assay-certified precious bullion sealed in tamper-proof packaging.' : 'Mastercrafted precious piece finished with authentic purity hallmarks.')}</p>
 
               <!-- Specifications Grid -->
-              <div class="spec-grid">
-                <div class="spec-item"><span>Category</span><strong>${ITEM.mainCategory} (${ITEM.subCategory || 'Jewellery'})</strong></div>
-                <div class="spec-item"><span>Gross / Net Weight</span><strong>${ITEM.grossWt || ITEM.netMetalWt}g / ${ITEM.netMetalWt}g</strong></div>
-                <div class="spec-item"><span>Metal Colour</span><strong>${ITEM.metalColour || 'Yellow Gold'}</strong></div>
-                <div class="spec-item"><span>HUID / Hallmark</span><strong>${ITEM.huid || ITEM.certificate || 'BIS 916'}</strong></div>
-                ${ITEM.sizeDimensions ? `<div class="spec-item"><span>Size / Dimensions</span><strong>${ITEM.sizeDimensions}</strong></div>` : ''}
-                <div class="spec-item"><span>Occasion / Ideal For</span><strong>${ITEM.occasion || 'Festive & Bridal'} (${ITEM.gender || 'Women'})</strong></div>
-              </div>
+              ${specsHtml}
 
-              <label class="form-label small text-muted text-uppercase fw-bold mb-2" style="letter-spacing: 0.1em;">Select Purity Grade</label>
-              <div class="d-flex gap-2 mb-4 flex-wrap">
-                ${karatOptions.map(k => `
-                  <div>
-                    <input type="radio" class="btn-check" name="kOptions" id="k_${k}" ${k === selectedKarat ? 'checked' : ''} onchange="renderProductStage('${k}')">
-                    <label class="btn btn-karat" for="k_${k}">${k}</label>
-                  </div>
-                `).join('')}
-              </div>
+              <!-- Purity Selector or Fixed Bullion Purity -->
+              ${puritySelectorHtml}
 
               <!-- Price Breakdown -->
               <div class="breakdown-box mb-4">
                 <h6 class="brand-font mb-3" style="color: var(--maroon);">Valuation Transparency Breakdown</h6>
                 <ul class="list-group list-group-flush bg-transparent">
                   <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
-                    <span class="text-muted small">${isSilver ? 'Silver' : 'Gold'} Metal (${ITEM.netMetalWt}g @ ${selectedKarat})</span>
+                    <span class="text-muted small">${isSilver ? 'Silver' : 'Gold'} Metal (${ITEM.netMetalWt}g @ ${purityText})</span>
                     <strong class="small">₹${calc.metalCost.toLocaleString('en-IN')}</strong>
                   </li>
                   ${stoneRows}
                   <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
-                    <span class="text-muted small">Crafting & Wastage</span>
+                    <span class="text-muted small">${isBullion ? 'Minting & Tamper-Proof Packaging' : 'Crafting & Wastage'}</span>
                     <strong class="small">₹${calc.makingCharges.toLocaleString('en-IN')}</strong>
                   </li>
                   <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-2 border-0">
