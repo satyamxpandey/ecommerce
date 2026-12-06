@@ -484,7 +484,7 @@
       </div>
       <div class="d-flex gap-2 flex-wrap">
         <div class="rate-pill">
-          Gold 22K (10g): <strong>₹<span id="rateGold22">...</span></strong>
+          Gold 22KT (10g): <strong>₹<span id="rateGold22">...</span></strong>
         </div>
         <div class="rate-pill" style="border-color: #D3C9BE; color: #555;">
           Silver (10g): <strong>₹<span id="rateSilver">...</span></strong>
@@ -618,13 +618,13 @@
       'ALL': {
         showSubCat: false,
         purities: [
-          { val: '24K', label: '24K Pure Gold' },
-          { val: '22K', label: '22K Hallmark' },
-          { val: '18K', label: '18K Gold' },
-          { val: '14K', label: '14K Gold' },
-          { val: '9K',  label: '9K Gold' },
-          { val: '925', label: '925 Silver' },
-          { val: '999', label: '999 Silver' }
+          { val: '22KT', label: '22KT BIS 916' },
+          { val: '18KT', label: '18KT BIS 750' },
+          { val: '14KT', label: '14KT BIS 585' },
+          { val: '9KT',  label: '9KT BIS 375' },
+          { val: '24KT', label: '24KT Coins & Bars' },
+          { val: '925',  label: '925 Silver' },
+          { val: '999',  label: '999 Silver' }
         ]
       },
       'Gold Jewellery': {
@@ -632,10 +632,10 @@
         allSubLabel: 'Style: All',
         subOptions: ['Necklace', 'Choker', 'Ring', 'Earrings', 'Bangles', 'Bracelet', 'Mangalsutra', 'Chain', 'Pendant', 'Nose Pin'],
         purities: [
-          { val: '22K', label: '22K Hallmark' },
-          { val: '18K', label: '18K Gold' },
-          { val: '14K', label: '14K Gold' },
-          { val: '9K',  label: '9K Gold' }
+          { val: '22KT', label: '22KT BIS 916' },
+          { val: '18KT', label: '18KT BIS 750' },
+          { val: '14KT', label: '14KT BIS 585' },
+          { val: '9KT',  label: '9KT BIS 375' }
         ]
       },
       'Diamond Jewellery': {
@@ -643,9 +643,9 @@
         allSubLabel: 'Style: All',
         subOptions: ['Necklace', 'Choker', 'Ring', 'Earrings', 'Bangles', 'Bracelet', 'Mangalsutra', 'Pendant', 'Nose Pin'],
         purities: [
-          { val: '18K', label: '18K Gold' },
-          { val: '14K', label: '14K Gold' },
-          { val: '9K',  label: '9K Gold' }
+          { val: '18KT', label: '18KT BIS 750' },
+          { val: '14KT', label: '14KT BIS 585' },
+          { val: '9KT',  label: '9KT BIS 375' }
         ]
       },
       'Silver Jewellery': {
@@ -671,15 +671,25 @@
         allSubLabel: 'Bullion: All',
         subOptions: ['Gold Coin', 'Gold Ginni (Sovereign)', 'Gold Bar / Biscuit', 'Silver Coin', 'Silver Bar / Ingot'],
         purities: [
-          { val: '24K', label: '24K Pure Gold' },
-          { val: '22K', label: '22K Ginni' },
-          { val: '999', label: '999 Silver' }
+          { val: '24KT', label: '24KT Pure Gold' },
+          { val: '22KT', label: '22KT Ginni' },
+          { val: '999',  label: '999 Silver' }
         ]
       }
     };
 
     let STORE_DATA = null;
     let ACTIVE_CATEGORY = 'ALL';
+
+    function normalisePurity(val) {
+      const s = String(val || '').toUpperCase().trim();
+      if (s === '24K') return '24KT';
+      if (s === '22K') return '22KT';
+      if (s === '18K') return '18KT';
+      if (s === '14K') return '14KT';
+      if (s === '9K') return '9KT';
+      return s;
+    }
 
     function syncContextualFilters(cat) {
       const cfg = FILTER_CONFIG[cat] || FILTER_CONFIG['ALL'];
@@ -705,7 +715,7 @@
 
       const cat = String(p.mainCategory || '');
       const sub = String(p.subCategory || '');
-      const k = String(p.karat || '').toUpperCase().trim();
+      const k = normalisePurity(p.karat);
       const isSilver = cat.includes('Silver') || sub.includes('Silver') || k === '925' || k === '999';
 
       const silver10g = Number(STORE_DATA.rates.silverPer10g || STORE_DATA.rates.silver || 920);
@@ -721,11 +731,11 @@
         metalCost = netWt * (silverPerGram * factor);
       } else {
         const ratioFrom22k = {
-          "24K": 24 / 22,
-          "22K": 1.0000,
-          "18K": 18 / 22,
-          "14K": 14 / 22,
-          "9K":  9 / 22
+          "24KT": 24 / 22,
+          "22KT": 1.0000,
+          "18KT": 18 / 22,
+          "14KT": 14 / 22,
+          "9KT":  9 / 22
         };
         const factor = ratioFrom22k[k] || 1.0;
         metalCost = netWt * (gold22kPerGram * factor);
@@ -801,7 +811,7 @@
 
       const q = document.getElementById('searchBox').value.toLowerCase().trim();
       const subCat = document.getElementById('subCatFilter').value;
-      const karat = document.getElementById('karatFilter').value;
+      const karat = normalisePurity(document.getElementById('karatFilter').value);
       const priceRange = document.getElementById('priceFilter').value;
       const sortOrder = document.getElementById('sortFilter').value;
 
@@ -816,7 +826,11 @@
           (p.bullionMotif && p.bullionMotif.toLowerCase().includes(q)) ||
           (p.description && p.description.toLowerCase().includes(q)) ||
           (p.certificate && p.certificate.toLowerCase().includes(q));
-        const matchKarat = karat === 'ALL' || String(p.karat).toUpperCase().includes(karat);
+
+        const availList = (Array.isArray(p.availableKarats) && p.availableKarats.length > 0)
+          ? p.availableKarats.map(normalisePurity)
+          : [normalisePurity(p.karat)];
+        const matchKarat = karat === 'ALL' || availList.indexOf(karat) !== -1;
 
         let matchPrice = true;
         if (priceRange !== 'ALL') {
@@ -867,7 +881,19 @@
         const subtitleDetail = isBullion
           ? `${p.subCategory || 'Bullion'}${p.bullionMotif ? ' • ' + p.bullionMotif : ''}`
           : `${p.subCategory || p.mainCategory}${p.metalColour ? ' • ' + p.metalColour : ''}`;
-        const purityLabel = p.fineness ? `${p.karat} (${p.fineness})` : p.karat;
+
+        const availList = (Array.isArray(p.availableKarats) && p.availableKarats.length > 0)
+          ? p.availableKarats.map(normalisePurity)
+          : [normalisePurity(p.karat)];
+
+        let purityLabel = '';
+        if (isBullion) {
+          purityLabel = p.fineness ? `${normalisePurity(p.karat)} (${p.fineness})` : normalisePurity(p.karat);
+        } else if (availList.length > 1) {
+          purityLabel = availList.join(' / ');
+        } else {
+          purityLabel = p.fineness ? `${availList[0]} (${p.fineness})` : availList[0];
+        }
 
         col.innerHTML = `
           <a href="product.html?id=${p.id}" class="card-product">
